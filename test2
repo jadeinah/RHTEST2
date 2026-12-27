@@ -1,7 +1,6 @@
-
 -- ========================================================================
--- 🎓 CAMPUS 4 CLASS AUTOMATION FRAMEWORK (V79 OPTIMIZED + HARDENED)
--- Includes: 🌙 Nightly Locker + Tidy | 🏷️ Auto RP Name | ✅ Swim Locker Checkmark | 🍳 Breakfast | 🏀 Basketball | 🔭 Star Gazing | 🧚 Fairy Flight | 💻 Computer | 🏊 Swim Spinner | 🏊 Baton Swim | 🧪 Potionology | 🏹 Archery | 🛒 Shopping | 📚 Homework | 📖 Study Hall | 📝 English | 🤖 API Captcha + Anti-ESC
+-- 🎓 CAMPUS 4 CLASS AUTOMATION FRAMEWORK (V78 + BATON SWIM + FRIEND TRADE STATUS LOGIC)
+-- Includes: 🌙 Nightly Locker + Tidy | 🏷️ Auto RP Name + PFP | 👗 Auto Outfit | ✅ Swim Locker Checkmark | 🍳 Breakfast | 🏀 Basketball | 🔭 Star Gazing | 🧚 Fairy Flight | 💻 Computer | 🏊 Swim Spinner | 🏊 Baton Swim | 🧪 Potionology | 🏹 Archery | 🛒 Shopping | 📚 Homework | 🪑 Post-HW Spot Sit (9 Spots) | 📖 Study Hall | 📝 English | 🤖 API Captcha
 
 -- ========================================================================
 if not game:IsLoaded() then game.Loaded:Wait() end
@@ -16,112 +15,30 @@ local HttpService = game:GetService("HttpService")
 local VirtualUser = game:GetService("VirtualUser")
 local GuiService = game:GetService("GuiService")
 local Lighting = game:GetService("Lighting")
-local SoundService = game:GetService("SoundService")
 
 -- ========================================================================
--- ⚙️ GLOBAL CONFIGURATION MENU (CAMPUS 4 - LUKE SETUP)
+-- 🪶 MASS-INSTANCE PERFORMANCE MODE
 -- ========================================================================
-local _env = (type(getgenv) == "function" and getgenv()) or _G
-
-if type(_env.Config) ~= "table" then
-    _env.Config = {
-        -- Performance & Core
-        FpsBooster = true,
-        FpsCap = 8,
-        Disable3DRendering = true,
-        AutoCaptcha = true,
-        CaptchaMaxMisses = 2,
-        AntiEscMenu = true,
-        TrackerUI = true,
-        MinPlayersToStart = 0,
-        TradeRetryDelay = 120,
-
-        -- Character & Utility
-        AutoDress = true,
-        AutoRPName = true,
-        AutoCloseSwimLocker = true,
-        AutoBuyWings = false,
-        CrystalIceTarget = 2,
-        AutoNightLocker = true,
-
-        -- Classes
-        AutoBasketball = true,
-        AutoPotionology = true,
-        AutoArchery = true,
-        AutoShop = true,
-        AutoHomework = true,
-        AutoComputer = true,
-        AutoFlight = true,
-        AutoStarGazing = true,
-        AutoBreakfast = true,
-        AutoSwimwearFashionShow = true,
-        AutoStudyHall = true,
-        AutoSwimSpinner = true,
-        AutoBatonSwim = true,
-        AutoEnglish = true,
-    }
+-- V75: optimized for very large tiled-client setups.
+--
+-- Main savings:
+--   • cap each client to 5 FPS
+--   • disable 3D scene rendering
+--   • keep minimum Roblox graphics + no shadows
+--
+-- We deliberately DO NOT destroy workspace/map instances. Class modules can
+-- still query and interact with the real objects while Roblox skips drawing
+-- the 3D scene.
+if _G.Campus4MassInstanceMode == nil then
+    _G.Campus4MassInstanceMode = true
+end
+if _G.Campus4MassInstanceFPS == nil then
+    _G.Campus4MassInstanceFPS = 8
+end
+if _G.Campus4Disable3DRendering == nil then
+    _G.Campus4Disable3DRendering = false
 end
 
-local C = _env.Config
-if C.FpsBooster == nil then C.FpsBooster = true end
-if C.FpsCap == nil then C.FpsCap = 8 end
-if C.Disable3DRendering == nil then C.Disable3DRendering = true end
-if C.AutoCaptcha == nil then C.AutoCaptcha = true end
-if C.CaptchaMaxMisses == nil then C.CaptchaMaxMisses = 2 end
-if C.AntiEscMenu == nil then C.AntiEscMenu = true end
-if C.TrackerUI == nil then C.TrackerUI = true end
-if C.MinPlayersToStart == nil then C.MinPlayersToStart = 0 end
-if C.TradeRetryDelay == nil then C.TradeRetryDelay = 120 end
-if C.AutoDress == nil then C.AutoDress = false end
-if C.AutoRPName == nil then C.AutoRPName = true end
-if C.AutoCloseSwimLocker == nil then C.AutoCloseSwimLocker = true end
-if C.AutoBuyWings == nil then C.AutoBuyWings = false end
-if C.CrystalIceTarget == nil then C.CrystalIceTarget = 2 end
-if C.AutoNightLocker == nil then C.AutoNightLocker = true end
-if C.AutoBasketball == nil then C.AutoBasketball = true end
-if C.AutoPotionology == nil then C.AutoPotionology = true end
-if C.AutoArchery == nil then C.AutoArchery = true end
-if C.AutoShop == nil then C.AutoShop = true end
-if C.AutoHomework == nil then C.AutoHomework = true end
-if C.AutoComputer == nil then C.AutoComputer = true end
-if C.AutoFlight == nil then C.AutoFlight = true end
-if C.AutoStarGazing == nil then C.AutoStarGazing = true end
-if C.AutoBreakfast == nil then C.AutoBreakfast = true end
-if C.AutoSwimwearFashionShow == nil then C.AutoSwimwearFashionShow = true end
-if C.AutoStudyHall == nil then C.AutoStudyHall = true end
-if C.AutoSwimSpinner == nil then C.AutoSwimSpinner = true end
-if C.AutoBatonSwim == nil then C.AutoBatonSwim = true end
-if C.AutoEnglish == nil then C.AutoEnglish = true end
-
--- Bridge papunta sa internal _G flags ng Luke.txt
-_G.Campus4MassInstanceMode = C.FpsBooster
-_G.Campus4MassInstanceFPS = C.FpsCap
-_G.Campus4Disable3DRendering = C.Disable3DRendering
-_G.AutoEnableCaptcha = C.AutoCaptcha
-_G.AutoEnableAccountMonitor = C.TrackerUI
-_G.AutoEnableAutoDress = C.AutoDress
-_G.AutoEnableAutoRPName = C.AutoRPName
-_G.AutoCloseSwimLockerDressUp = C.AutoCloseSwimLocker
-_G.AutoStockCrystalIce = C.AutoBuyWings
-_G.AutoEnableNightLocker = C.AutoNightLocker
-_G.AutoEnableBasketball = C.AutoBasketball
-_G.AutoEnablePotionologyClass = C.AutoPotionology
-_G.AutoEnableArchery = C.AutoArchery
-_G.AutoEnableShopping = C.AutoShop
-_G.AutoEnableHomework = C.AutoHomework
-_G.AutoEnableComputer = C.AutoComputer
-_G.AutoEnableFairyFlight = C.AutoFlight
-_G.AutoEnableStarGazing = C.AutoStarGazing
-_G.AutoEnableBreakfast = C.AutoBreakfast
-_G.AutoEnableSwimwearFashionShow = C.AutoSwimwearFashionShow
-_G.AutoEnableStudyHall = C.AutoStudyHall
-_G.AutoEnableSwimSpinner = C.AutoSwimSpinner
-_G.AutoEnableBatonSwim = C.AutoBatonSwim
-_G.AutoEnableEnglish = C.AutoEnglish
-
--- ========================================================================
--- 🪶 MASS-INSTANCE PERFORMANCE MODE (CPU + RAM OPTIMIZED, RAYCAST-SAFE)
--- ========================================================================
 if _G.Campus4MassInstanceMode then
     pcall(function()
         if type(setfpscap) == "function" then
@@ -129,21 +46,9 @@ if _G.Campus4MassInstanceMode then
         end
     end)
 
-    -- Kill audio engine & throttle background physics (huge multi-instance CPU savings)
-    pcall(function()
-        SoundService.MasterVolume = 0
-        SoundService.AmbientReverb = Enum.ReverbType.NoReverb
-    end)
-
-    pcall(function()
-        settings().Physics.PhysicsEnvironmentalThrottle = Enum.EnviromentalPhysicsThrottle.Enabled
-    end)
-
-    pcall(function()
-        settings().Rendering.MeshPartDetailLevel = Enum.MeshPartDetailLevel.Level04
-    end)
-
     if _G.Campus4Disable3DRendering then
+        -- Some executors expose their own helper; Roblox RunService also has
+        -- the native client render toggle. Try both safely.
         pcall(function()
             if type(set3drenderingenabled) == "function" then
                 set3drenderingenabled(false)
@@ -154,38 +59,6 @@ if _G.Campus4MassInstanceMode then
             RunService:Set3dRenderingEnabled(false)
         end)
     end
-
-    -- One-time safe visual FX cleanup (keeps BaseParts, Transparency, SurfaceGuis & Raycast targets intact)
-    task.spawn(function()
-        pcall(function()
-            for _, effect in ipairs(Lighting:GetChildren()) do
-                if effect:IsA("PostEffect") then
-                    effect.Enabled = false
-                end
-            end
-        end)
-
-        pcall(function()
-            local batch = 0
-            for _, obj in ipairs(Workspace:GetDescendants()) do
-                if obj:IsA("ParticleEmitter")
-                    or obj:IsA("Trail")
-                    or obj:IsA("Beam")
-                    or obj:IsA("Fire")
-                    or obj:IsA("Smoke")
-                    or obj:IsA("Sparkles")
-                then
-                    pcall(function() obj.Enabled = false end)
-                    pcall(function() obj:Destroy() end)
-                end
-                batch += 1
-                if batch >= 400 then
-                    batch = 0
-                    task.wait()
-                end
-            end
-        end)
-    end)
 end
 
 pcall(function()
@@ -201,7 +74,35 @@ while not Players.LocalPlayer do task.wait(0.1) end
 local LocalPlayer = Players.LocalPlayer
 local PlayerGui = LocalPlayer:WaitForChild("PlayerGui", 9999)
 local makeHttpRequest = request or http_request or (http and http.request) or fluxus or (syn and syn.request)
-local Config = { Debug = false,
+
+-- ========================================================================
+-- ⚙️ CENTRALIZED CONFIGURATION
+-- ========================================================================
+if _G.AutoEnableBasketball == nil then _G.AutoEnableBasketball = true end
+if _G.AutoEnablePotionologyClass == nil then _G.AutoEnablePotionologyClass = true end
+if _G.AutoEnableArchery == nil then _G.AutoEnableArchery = true end
+if _G.AutoEnableShopping == nil then _G.AutoEnableShopping = true end
+if _G.AutoEnableHomework == nil then _G.AutoEnableHomework = true end
+if _G.AutoEnableComputer == nil then _G.AutoEnableComputer = true end
+if _G.AutoEnableFairyFlight == nil then _G.AutoEnableFairyFlight = true end
+if _G.AutoEnableStarGazing == nil then _G.AutoEnableStarGazing = true end
+if _G.AutoEnableBreakfast == nil then _G.AutoEnableBreakfast = true end
+if _G.AutoStockCrystalIce == nil then _G.AutoStockCrystalIce = false end
+if _G.AutoEnableAutoRPName == nil then _G.AutoEnableAutoRPName = true end
+if _G.AutoEnableAutoPFP == nil then _G.AutoEnableAutoPFP = true end
+if _G.AutoEnableAutoOutfit == nil then _G.AutoEnableAutoOutfit = true end
+if _G.AutoCloseSwimLockerDressUp == nil then _G.AutoCloseSwimLockerDressUp = true end
+if _G.AutoEnableStudyHall == nil then _G.AutoEnableStudyHall = true end
+if _G.AutoEnableSwimSpinner == nil then _G.AutoEnableSwimSpinner = true end
+if _G.AutoEnableBatonSwim == nil then _G.AutoEnableBatonSwim = true end
+if _G.AutoEnablePostHomeworkSpotSit == nil then _G.AutoEnablePostHomeworkSpotSit = true end
+if _G.AutoEnableEnglish == nil then _G.AutoEnableEnglish = true end
+if _G.AutoEnableSwimwearFashionShow == nil then _G.AutoEnableSwimwearFashionShow = true end
+if _G.AutoEnableAccountMonitor == nil then _G.AutoEnableAccountMonitor = true end
+if _G.AutoEnableServerPopMonitor == nil then _G.AutoEnableServerPopMonitor = true end
+if _G.AutoEnableNightLocker == nil then _G.AutoEnableNightLocker = true end
+if _G.AutoEnableStaffGuard == nil then _G.AutoEnableStaffGuard = true end
+local Config = { Debug = false, -- true = show detailed class diagnostics
     Basketball = { Enabled = _G.AutoEnableBasketball, Power = 37.0, ArcY = 1.5, Timeouts = { Acquisition = 2.0, Equip = 0.80, Teleport = 1.0, PromptReady = 0.75, Result = 2.50 }, Delays = { RequestRetry = 0.15, Cooldown = 0.35, Failure = 0.05, ReturnGrace = 1.50, FaceStabilize = 0.10 }, Tolerances = { Teleport = 1.5, Position = 2.0, FacingMax = 3.0, FacingCorrection = 0.5 }, MultiInstance = { Slots = 24, SlotSpacing = 0.08, GroupSize = 3, ShotGroupDuration = 1.20, LaneSpacing = 2.75, HoldSpacing = 3.5 } }, Potionology = { Enabled = _G.AutoEnablePotionologyClass, ClickDelay = 0.3, ChangeTimeout = 2.50, PollRate = 0.03 }, Archery = { Enabled = _G.AutoEnableArchery, Delays = { ShotCooldown = 0.42, TargetReuse = 0.52, BlockedRetry = 0.20, IdlePoll = 0.025 }, Timeouts = { Result = 1.40 }, Tolerances = { Endpoint = 6.0 } }, Shopping = { Enabled = _G.AutoEnableShopping, ClickDelay = 0.7, UpdateTimeout = 1.20, IdlePoll = 0.05 }, Computer = { Enabled = _G.AutoEnableComputer,
         -- The client sends one character at a time through
         -- ComputerMinigameRemotes.LetterTyped.
@@ -265,6 +166,10 @@ local Config = { Debug = false,
         -- not to the center of the rotating bar.
         TriggerDistance = 6.0, ClearDistance = 8.0, MaxVerticalGap = 6.5, JumpCooldown = 0.65, MinTouchOff = 0.55, MaxTouchOff = 1.60, PollRate = 0.02 }, BatonSwim = {
         Enabled = _G.AutoEnableBatonSwim,
+        GrabDelayMin = 30.0,                  -- Sleep at least 30s after Grab! appears before TPing to take the baton
+        GrabDelayMax = 35.0,                  -- Slight per-account jitter so accounts do not all grab on the exact same tick
+        ReturnDelayMin = 0.0,                 -- Optional sleep before returning the baton (0 = return normally after Grab)
+        ReturnDelayMax = 0.0,
         TpOffset = Vector3.new(0, 2, 0),      -- Lift slightly above Main so the avatar does not get stuck
         SettleWait = 0.12,                    -- Delay after TP before firing the prompt
         PostFireWait = 0.25,                  -- Delay after firing before scanning again
@@ -272,6 +177,33 @@ local Config = { Debug = false,
         PromptDisableTimeout = 0.50,          -- Wait for prompt to disable to prevent double-firing
         MinigameSearchCooldown = 1.50,        -- Throttle recursive Workspace fallback scans
         PromptGraceSeconds = 2.00             -- Keep session warm briefly between Grab and Return prompts
+    }, PostHomeworkSpotSit = {
+        Enabled = _G.AutoEnablePostHomeworkSpotSit,
+        Mode = "all",                         -- "all" = visit all 9 spots (10s each) | "one" = pick 1 unoccupied spot
+        HoldSeconds = 11.0,                   -- Hold duration per spot (yields immediately if a new class starts)
+        SeatWaitTimeout = 2.0,
+        PromptWaitTimeout = 1.5,
+        TeleportOffsetY = 1.4,
+        ClaimJitterMin = 0.15,
+        ClaimJitterMax = 0.55,
+        PeriodCooldownSeconds = 600.0,        -- Anti-loop window per period key (10m) so AFK never repeats in same period
+        EnabledSpots = {
+            SideOfPool = true,                -- MainMapBayBay.SideOfPoolSeats.SideOfPoolSeat (prompt)
+            CafeteriaTable = true,            -- Cafeteria.OutsideSeatModels.Default.Seats (no prompt)
+            PoolChair = true,                 -- MainMapBayBay...PoolChairModelV4.AdjustableLoungeChairSittingUp
+            WaterChair = true,                -- MainMapBayBay.ShallowPoolSeats.waterchair (prompt)
+            PoolStep = true,                  -- MainMapBayBay.ShallowPoolSeats.OnPoolStepSeat (prompt)
+            Floaties = true,                  -- RefreshingObjects -> Inner Tube (donutfloatie) / Floaties (no prompt)
+            InfinityEdge = true,              -- MainMapBayBay.InfinityEdgeSeats.InfinityEdgeEdgeSeat (prompt)
+            Swing = true,                     -- RefreshingObjects -> SwingV2withforce.Model.SwingSit (no prompt)
+            BalconyRailing = true             -- MainMapBayBay.BeachViewRailingSeats.RailingEdgeSeatBeachView (prompt)
+        },
+        ExitSpots = {
+            Vector3.new(2518, -16, -261),
+            Vector3.new(2530, -15, -249),
+            Vector3.new(2499, -18, -351)
+        },
+        ExitJitterRadius = 2.0                -- Small XZ spread so multiple accounts don't stack on the exact same pixel
     }, StudyHall = { Enabled = _G.AutoEnableStudyHall,
         -- Study Hall sometimes does not activate its UI until the character
         -- actually moves after the Auto Schedule teleport. Two separate W taps
@@ -288,25 +220,31 @@ local Config = { Debug = false,
         Item = "Crystal Ice",
         Category = "Wings",
         Currency = "Diamonds",
-        Target = math.max(0, tonumber(C.CrystalIceTarget) or 2),
+        Target = 2,
         InitialReadyTimeout = 8.0,
         InitialSlotSpacing = 0.12,
         MaxInitialSlots = 12,
         PurchaseDelay = 0.60,
         VerifyTimeout = 3.50,
         PollRate = 0.10
-        
     }, AutoRPName = {
         Enabled = _G.AutoEnableAutoRPName,
+        ProfilePictureEnabled = _G.AutoEnableAutoPFP,
+        SkipPFPWhenRPNameExists = true, -- Set false to also assign a PFP to accounts that already have a custom RP name
         StartDelay = 3.0,
+        ProfilePictureDelay = 1.0,
         UiTimeout = 8.0,
         PollRate = 0.10,
         DecorationChance = 0.75 -- 0.0 to 1.0 (set 1.0 to always add ♡, !, or ~)
-    }, AutoDress = {
-        Enabled = _G.AutoEnableAutoDress,
-        StartDelay = 2.0,
-        PollRate = 0.20,
-        RemoteTimeout = 5.0
+    }, AutoOutfit = {
+        Enabled = _G.AutoEnableAutoOutfit,
+        SkipWhenRPNameExists = true, -- Matches original guard: skip dressing accounts that already have a custom RP name
+        SwarmPort = _G.SwarmPort or 18765, -- Notifies shadow_swarm_batch.py to shrink window back to 188x188 when dress-up finishes/skips
+        StepDelay = 1.5,
+        UiTimeout = 8.0,
+        DoneAttempts = 5,
+        DoneCloseTimeout = 1.25,
+        PollRate = 0.10
     }, SwimLockerCheckmark = {
         Enabled = _G.AutoCloseSwimLockerDressUp,
         -- false = closes CharacterCreation checkmark even if it stayed open into Evening at Royale High.
@@ -338,8 +276,13 @@ local Config = { Debug = false,
         -- can be used to judge whether ProfilePreview.Trade is missing.
         MaxProfileTargets = 0,
         TradeProfileOpenWait = 2.40,
-        TradeRetryDelay = math.max(15, tonumber(C.TradeRetryDelay) or 120)
-    }, Controller = { MinPlayersToStart = math.max(0, tonumber(C.MinPlayersToStart) or 0), PlayerCountPollRate = 0.50, FallbackPollRate = 1.00, MouseReleaseTimeout = 0.40, WaitSlice = 0.04 } }
+        TradeRetryDelay = 3600.00
+    }, ServerPopMonitor = {
+        Enabled = _G.AutoEnableServerPopMonitor,
+        SwarmPort = _G.SwarmPort or 18765,
+        HeartbeatInterval = 15.0,
+        MinEventGap = 1.0
+    }, Controller = { MinPlayersToStart = 0, PlayerCountPollRate = 0.50, FallbackPollRate = 1.00, MouseReleaseTimeout = 0.40, WaitSlice = 0.04 } }
 
 -- In-game nightly window; real-time cash-out cooldown is handled by Tidy.
 Config.LockerNight = {
@@ -356,6 +299,37 @@ Config.LockerNight = {
     ExitSettle = 0.35,
     ExitMouseHold = 0.10,
     ExitAckTimeout = 2.0,
+}
+
+-- Staff Guard (Manual UserIds Only): zero Roblox API calls.
+-- When any UserId in WatchUserIds is in the server or joins, farming stops immediately and
+-- Lua polls shadow_swarm_batch.py so the launcher closes the instance & hops after 1-2 mins (0 strikes).
+Config.StaffGuard = {
+    Enabled = _G.AutoEnableStaffGuard,
+    SwarmPort = _G.SwarmPort or 18765,
+    ReportRetryInterval = 2.0,             -- Keep polling the launcher every 2s until the launcher closes this client
+    WatchUserIds = {
+        [33234] = "Ice7",                  -- @Ice7 (Owner)
+        [29622] = "callmehbob",            -- @callmehbob
+        [1307316] = "Ironclaw33",          -- @Ironclaw33 (Admin)
+        [6224790] = "Kittzilla",           -- @Kittzilla (Admin)
+        [35814207] = "ReddieTheTeddy",     -- @ReddieTheTeddy (Admin)
+        [59943819] = "Beeism",             -- @Beeism
+        [60390657] = "calinpj04",          -- @calinpj04 (Admin)
+        [80010659] = "Almaza",             -- @Almaza (Admin)
+        [137125569] = "LauncelotHandsome", -- @LauncelotHandsome (Admin)
+        [141469456] = "In_studio",         -- @In_studio
+        [163000945] = "Its_CHEEPI",        -- @Its_CHEEPI (Admin)
+        [417513107] = "Neopolitime",       -- @Neopolitime (Admin)
+        [497720271] = "Sukimeki",          -- @Sukimeki (Admin)
+        [634449478] = "PureSweetener",     -- @PureSweetener (Admin)
+        [1340286658] = "Vioncii",          -- @Vioncii (Admin)
+        [1693214344] = "JamJooJoo",        -- @JamJooJoo (Admin)
+        [1806800956] = "Totally Notice",   -- Totally Notice
+        [2758910072] = "Seizarii",         -- @Seizarii (Admin)
+        [2776132132] = "AltinaOrion",      -- @AltinaOrion (Admin)
+        [3742311071] = "Jammo_RBLX",       -- @Jammo_RBLX (Admin)
+    }
 }
 
 -- ========================================================================
@@ -405,8 +379,23 @@ _G.Campus4Runtime = {
     -- Weak keys mean completed task threads are not retained until the next
     -- reinjection. Running tasks remain alive through Roblox's scheduler.
     Threads = setmetatable({}, { __mode = "k" }),
-    CaptchaActive = false
+    CaptchaActive = false,
+    StaffGuardTriggered = false,
+    AutoOutfitDressing = false,
+    AutoOutfitDone = false
 }
+
+if type(_G.Campus4PostHomeworkSpotSitState) ~= "table"
+    or _G.Campus4PostHomeworkSpotSitState.JobId ~= game.JobId
+    or _G.Campus4PostHomeworkSpotSitState.UserId ~= LocalPlayer.UserId
+then
+    _G.Campus4PostHomeworkSpotSitState = {
+        JobId = game.JobId,
+        UserId = LocalPlayer.UserId,
+        CompletedAt = {},
+        LastRunAt = 0
+    }
+end
 
 local Runtime = {}
 
@@ -426,33 +415,6 @@ function Runtime.Spawn(func)
     local thread = task.spawn(func)
     _G.Campus4Runtime.Threads[thread] = true
     return thread
-end
-
-function Runtime.SetCaptchaActive(active)
-    local isActive = active == true
-    _G.Campus4Runtime.CaptchaActive = isActive
-    local cb = _G.Campus4Runtime.OnCaptchaStateChanged
-    if type(cb) == "function" then
-        pcall(cb, isActive)
-    end
-end
-
--- Anti-ESC Menu Failsafe (keeps NightLocker & Tidy Textbooks from freezing on accidental ESC menu)
-if C.AntiEscMenu then
-    Runtime.Spawn(function()
-        local owner = _G.Campus4Runtime
-        while _G.Campus4Runtime == owner do
-            task.wait(1.5)
-            if GuiService.MenuIsOpen then
-                pcall(function()
-                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.Escape, false, game)
-                    task.wait(0.08)
-                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.Escape, false, game)
-                end)
-                task.wait(2.0)
-            end
-        end
-    end)
 end
 
 -- Only farming workers wait for the player threshold; HUD setup stays live.
@@ -794,11 +756,9 @@ end
 local function startSolveRoutine()
     if Captcha.Solving then return end
     Captcha.Solving = true
-    Runtime.SetCaptchaActive(true)
+    _G.Campus4Runtime.CaptchaActive = true
     Logger.Debug("[Captcha] UI detected! Solver routine started.")
     Runtime.SpawnFarming(function()
-        local consecutiveMisses = 0
-        local maxMisses = math.max(1, tonumber(C.CaptchaMaxMisses) or 2)
         while captchaVisible() do
             if checkFailedToLoad() then
                 warn("[Captcha] Detected 'Failed to Load' state. Kicking player...")
@@ -817,27 +777,20 @@ local function startSolveRoutine()
             end
             local button = getCachedButton(asset)
             if not button then
-                consecutiveMisses += 1
-                warn(string.format("[Captcha] Unknown hash / API miss (%d/%d) for Asset ID: %s", consecutiveMisses, maxMisses, tostring(asset)))
-                if consecutiveMisses >= maxMisses then
-                    LocalPlayer:Kick("Failsafe: Unknown captcha hash or API error.")
-                    break
-                end
-                Utils.humanWait(CAPTCHA_CONFIG.RETRY_DELAY, 0.2)
-                continue
+                local randomBtn = tostring(math.random(1, 15))
+                warn("[Captcha] Image hash missing. Attempting refresh click (" .. randomBtn .. ")...")
+                button = randomBtn
             end
-            consecutiveMisses = 0
             Logger.Debug(string.format("[Captcha] Solving Asset ID: %s -> Button: %s", tostring(asset), tostring(button)))
             clickCaptchaButton(button)
             Captcha.LastClick = tick()
             Utils.humanWait(CAPTCHA_CONFIG.RETRY_DELAY, 0.2)
         end
         Captcha.Solving = false
-        Runtime.SetCaptchaActive(false)
+        _G.Campus4Runtime.CaptchaActive = false
         Logger.Debug("[Captcha] Solved or hidden. Shared solver state reset.")
     end)
 end
-if _G.AutoEnableCaptcha then
 Runtime.SpawnFarming(function()
     local cardCaptchaUI = PlayerGui:WaitForChild("CardCaptchaGame", 10)
     if cardCaptchaUI then
@@ -855,15 +808,15 @@ Runtime.SpawnFarming(function()
     end
     if captchaVisible() then startSolveRoutine() end
 end)
-end
 
 -- ========================================================================
--- 🏷️ AUTO RP NAME (RP NAME ONLY - NO DRESS UP / NO DONE BUTTON)
+-- 🏷️ AUTO RP NAME + RH PROFILE PICTURE + 👗 AUTO OUTFIT (DYNAMIC DRESS UP)
 -- ========================================================================
 -- Startup-only behavior:
---   • Skip if a custom RP name already exists.
+--   • Skip if a custom RP name already exists (unless SkipPFPWhenRPNameExists = false).
 --   • Otherwise set a randomized RP name via HUD.Frame.Top.RPName with
---     ♡, !, and ~ variations only.
+--     ♡, !, and ~ variations and apply a random RH profile picture via
+--     ReplicatedStorage.UpdateProfilePicture.
 do
 local AUTO_RP_NAMES = {
     "Hannah","Maya","Claire","Sophie","Tessa","Naomi","Grace","Zoe",
@@ -881,6 +834,15 @@ local AUTO_RP_NAMES = {
     "Callie","Dalia","Ember","Flora","Greta","Heidi","Iris","Juno",
     "Keira","Lana","Maren","Nola","Orla","Piper","Rowan","Sage",
     "Tatum","Vivi","Winter","Yvette","Zuri","Anika","Camila","Dina"
+}
+
+local AUTO_RP_PFPS = {
+    "rbxassetid://115029257457567",
+    "rbxassetid://86188928793281",
+    "rbxassetid://111250835392849",
+    "rbxassetid://18405562420",
+    "rbxassetid://7941712637",
+    "rbxassetid://8578542461"
 }
 
 local AUTO_RP_RNG = Random.new(
@@ -924,8 +886,528 @@ local function autoRPNameWait(duration)
     end
 end
 
+local function applyAutoProfilePicture()
+    if not Config.AutoRPName.ProfilePictureEnabled then return end
+    if #AUTO_RP_PFPS == 0 then return end
+
+    autoRPNameWait(Config.AutoRPName.ProfilePictureDelay or 1.0)
+
+    while _G.Campus4Runtime.CaptchaActive or captchaVisible() do
+        task.wait(Config.AutoRPName.PollRate)
+    end
+
+    local pfpRemote = ReplicatedStorage:FindFirstChild("UpdateProfilePicture")
+        or ReplicatedStorage:WaitForChild("UpdateProfilePicture", Config.AutoRPName.UiTimeout)
+
+    if pfpRemote and pfpRemote:IsA("RemoteEvent") then
+        local pfp = AUTO_RP_PFPS[AUTO_RP_RNG:NextInteger(1, #AUTO_RP_PFPS)]
+        pcall(function()
+            pfpRemote:FireServer(pfp)
+        end)
+        Logger.Debug("🖼️ [AutoRPName] Profile picture -> " .. tostring(pfp))
+    else
+        Logger.Warn("⚠️ [AutoRPName] UpdateProfilePicture RemoteEvent was not found.")
+    end
+end
+
+local IGNORED_DRESSUP_NAMES = {
+    template = true,
+    placeholder = true,
+    spacer = true,
+    divider = true,
+    loading = true
+}
+
+local AUTO_OUTFIT_RNG = Random.new(
+    math.floor(os.clock() * 100000) + (tonumber(LocalPlayer.UserId) or 0) + 1337
+)
+
+local AUTO_OUTFIT_CLOSING_DONE = false
+
+local function autoOutfitWait(duration)
+    local remaining = math.max(0, tonumber(duration) or 0)
+
+    while remaining > 0 do
+        while _G.Campus4Runtime.CaptchaActive or captchaVisible() do
+            task.wait(Config.AutoOutfit.PollRate)
+        end
+
+        local slice = math.min(remaining, 0.10)
+        task.wait(slice)
+        remaining -= slice
+    end
+end
+
+local function autoOutfitGuiInset()
+    local ok, inset = pcall(function()
+        return GuiService:GetGuiInset()
+    end)
+    return ok and inset or Vector2.new(0, 0)
+end
+
+local function autoOutfitTarget(element)
+    if not element then return nil end
+    if element:IsA("GuiButton") then return element end
+    return element:FindFirstChildWhichIsA("GuiButton", true) or element
+end
+
+local function autoOutfitVimClick(element)
+    local target = autoOutfitTarget(element)
+
+    if not target
+        or not target:IsA("GuiObject")
+        or target.AbsoluteSize.X <= 0
+        or target.AbsoluteSize.Y <= 0
+    then
+        return false
+    end
+
+    return pcall(function()
+        local position = target.AbsolutePosition
+        local size = target.AbsoluteSize
+        local inset = autoOutfitGuiInset()
+        local x = position.X + size.X / 2
+        local y = position.Y + size.Y / 2 + inset.Y
+
+        VirtualInputManager:SendMouseMoveEvent(x, y, game)
+        task.wait(0.05)
+        VirtualInputManager:SendMouseButtonEvent(x, y, 0, true, game, 1)
+        task.wait(0.05)
+        VirtualInputManager:SendMouseButtonEvent(x, y, 0, false, game, 1)
+    end)
+end
+
+local function autoOutfitHybridClick(element)
+    local target = autoOutfitTarget(element)
+    if not target then return false end
+
+    local fired = false
+
+    if type(firesignal) == "function" then
+        local signals = {"MouseButton1Click","Activated","MouseButton1Down","MouseButton1Up"}
+
+        for _, signalName in ipairs(signals) do
+            local ok = pcall(function()
+                local signal = target[signalName]
+                if signal then firesignal(signal) end
+            end)
+
+            fired = fired or ok
+        end
+    end
+
+    if type(getconnections) == "function" then
+        local events = {"MouseButton1Click","Activated","MouseButton1Down","InputBegan"}
+
+        for _, eventName in ipairs(events) do
+            pcall(function()
+                local signal = target[eventName]
+                if not signal then return end
+
+                for _, connection in ipairs(getconnections(signal)) do
+                    if eventName == "InputBegan" then
+                        connection:Fire({
+                            UserInputType = Enum.UserInputType.MouseButton1,
+                            UserInputState = Enum.UserInputState.Begin
+                        })
+                        connection:Fire({
+                            UserInputType = Enum.UserInputType.Touch,
+                            UserInputState = Enum.UserInputState.Begin
+                        })
+                    else
+                        connection:Fire()
+                    end
+                    fired = true
+                end
+            end)
+        end
+    end
+
+    local vimOk = autoOutfitVimClick(target)
+    return fired or vimOk
+end
+
+local function autoOutfitPath(parent, ...)
+    return Utils.deepWait(parent, Config.AutoOutfit.UiTimeout, ...)
+end
+
+local function getAutoOutfitDoneRefs()
+    local characterCreation = PlayerGui:FindFirstChild("CharacterCreation")
+    local main = characterCreation and characterCreation:FindFirstChild("Main")
+    local firstSelection = main and main:FindFirstChild("FirstSelection")
+    local doneButton = firstSelection and firstSelection:FindFirstChild("Done")
+    return characterCreation, main, doneButton
+end
+
+local function autoOutfitApplyDoneMoveOut()
+    local characterCreation, main = getAutoOutfitDoneRefs()
+    if not characterCreation then return false end
+    if characterCreation.Enabled == false then return true end
+
+    local colorsGui = PlayerGui:FindFirstChild("ColorsGui")
+    local colorOptions = colorsGui and colorsGui:FindFirstChild("ColorOptions")
+    local moduleScript = colorOptions and colorOptions:FindFirstChild("ColorOptionsModule")
+
+    if moduleScript and moduleScript:IsA("ModuleScript") then
+        pcall(function()
+            local colorModule = require(moduleScript)
+            if colorModule and type(colorModule.ApplyColorsForCantRemove) == "function" then
+                colorModule:ApplyColorsForCantRemove()
+            end
+        end)
+    end
+
+    if main then
+        local magic = main:FindFirstChild("Magic")
+        if magic and magic:IsA("Sound") then
+            pcall(function()
+                magic:Play()
+            end)
+        end
+    end
+
+    characterCreation.Enabled = false
+
+    local hud = PlayerGui:FindFirstChild("HUD")
+    local cameraEvent = hud and hud:FindFirstChild("CharacterCustomizationCamera")
+
+    if cameraEvent then
+        pcall(function()
+            if cameraEvent:IsA("BindableEvent") then
+                cameraEvent:Fire(false)
+            elseif cameraEvent:IsA("RemoteEvent") then
+                cameraEvent:FireServer(false)
+            end
+        end)
+    end
+
+    local network = ReplicatedStorage:FindFirstChild("Network")
+    local functions = network and network:FindFirstChild("Functions")
+    local gui = functions and functions:FindFirstChild("Gui")
+    local rpName = gui and gui:FindFirstChild("RPName")
+    local recolor = rpName and rpName:FindFirstChild("Recolor")
+    local refreshMatching = recolor and recolor:FindFirstChild("RefreshMatching")
+
+    if refreshMatching and refreshMatching:IsA("RemoteEvent") then
+        pcall(function()
+            refreshMatching:FireServer()
+        end)
+    end
+
+    return characterCreation.Enabled == false
+end
+
+local function autoOutfitCloseDone()
+    if AUTO_OUTFIT_CLOSING_DONE then return false end
+
+    local characterCreation, _, doneButton = getAutoOutfitDoneRefs()
+    if not characterCreation then return false end
+    if characterCreation.Enabled == false then return true end
+
+    AUTO_OUTFIT_CLOSING_DONE = true
+
+    local closed = autoOutfitApplyDoneMoveOut()
+
+    if not closed and doneButton then
+        if type(firesignal) == "function" then
+            pcall(function()
+                firesignal(doneButton.MouseButton1Down)
+            end)
+            task.wait(0.05)
+        end
+
+        if characterCreation.Enabled then
+            autoOutfitVimClick(doneButton)
+        end
+    end
+
+    local started = os.clock()
+    while characterCreation.Parent
+        and characterCreation.Enabled
+        and os.clock() - started < Config.AutoOutfit.DoneCloseTimeout
+    do
+        task.wait(0.05)
+    end
+
+    closed = characterCreation.Enabled == false
+    AUTO_OUTFIT_CLOSING_DONE = false
+    return closed
+end
+
+local function resolveDressUpButton(child, preferredButtonName)
+    if preferredButtonName then
+        local explicit = child:FindFirstChild(preferredButtonName)
+        if explicit and explicit:IsA("GuiButton") and explicit.Visible then
+            return explicit
+        end
+    end
+
+    if child:IsA("GuiButton") then
+        return child
+    end
+
+    local named = child:FindFirstChild("Button")
+    if named and named:IsA("GuiButton") and named.Visible then
+        return named
+    end
+
+    local bestButton, bestArea = nil, -1
+    for _, desc in ipairs(child:GetDescendants()) do
+        if desc:IsA("GuiButton") and desc.Visible then
+            local lower = string.lower(desc.Name)
+            if not string.find(lower, "fav", 1, true)
+                and not string.find(lower, "heart", 1, true)
+            then
+                local area = desc.AbsoluteSize.X * desc.AbsoluteSize.Y
+                if area > bestArea then
+                    bestButton = desc
+                    bestArea = area
+                end
+            end
+        end
+    end
+
+    return bestButton
+end
+
+local function getDynamicDressUpEntries(container, preferredButtonName)
+    local entries = {}
+    if not container then return entries end
+
+    for _, child in ipairs(container:GetChildren()) do
+        if child:IsA("GuiObject")
+            and child.Visible
+            and not IGNORED_DRESSUP_NAMES[string.lower(child.Name)]
+        then
+            local button = resolveDressUpButton(child, preferredButtonName)
+            if button and button.Visible
+                and button.AbsoluteSize.X > 0
+                and button.AbsoluteSize.Y > 0
+            then
+                table.insert(entries, {
+                    Name = child.Name,
+                    Entry = child,
+                    Button = button
+                })
+            end
+        end
+    end
+
+    return entries
+end
+
+local function pickDynamicDressUpEntry(container, preferredButtonName)
+    if not container then return nil end
+
+    local started = os.clock()
+    local entries = getDynamicDressUpEntries(container, preferredButtonName)
+
+    while #entries == 0 and os.clock() - started < Config.AutoOutfit.UiTimeout do
+        autoOutfitWait(Config.AutoOutfit.PollRate)
+        entries = getDynamicDressUpEntries(container, preferredButtonName)
+    end
+
+    if #entries == 0 then return nil end
+
+    autoOutfitWait(0.15)
+    entries = getDynamicDressUpEntries(container, preferredButtonName)
+    if #entries == 0 then return nil end
+
+    return entries[AUTO_OUTFIT_RNG:NextInteger(1, #entries)]
+end
+
+local function scrollDressUpEntryIntoView(container, entry)
+    if not container or not entry then return end
+
+    local scroller = container:IsA("ScrollingFrame")
+        and container
+        or container:FindFirstAncestorWhichIsA("ScrollingFrame")
+
+    if not scroller then return end
+
+    pcall(function()
+        local relY = entry.AbsolutePosition.Y
+            - scroller.AbsolutePosition.Y
+            + scroller.CanvasPosition.Y
+        scroller.CanvasPosition = Vector2.new(
+            scroller.CanvasPosition.X,
+            math.max(0, relY - 20)
+        )
+    end)
+
+    autoOutfitWait(0.08)
+end
+
+local function equipDynamicDressUpItem(label, container, preferredButtonName)
+    local picked = pickDynamicDressUpEntry(container, preferredButtonName)
+    if not picked then
+        Logger.Debug("⚠️ [AutoOutfit] No clickable entries found for " .. tostring(label))
+        return false
+    end
+
+    scrollDressUpEntryIntoView(container, picked.Entry)
+    autoOutfitHybridClick(picked.Button)
+    Logger.Debug("👗 [AutoOutfit] " .. tostring(label) .. " -> " .. tostring(picked.Name))
+    return true
+end
+
+local function runAutoOutfitDressUp()
+    if not Config.AutoOutfit.Enabled then return end
+
+    while _G.Campus4Runtime.CaptchaActive or captchaVisible() do
+        task.wait(Config.AutoOutfit.PollRate)
+    end
+
+    local dressUpButton = autoOutfitPath(PlayerGui, "HUD", "Frame", "DressUp", "Button")
+    local mainUI = autoOutfitPath(PlayerGui, "CharacterCreation", "Main")
+
+    if not dressUpButton or not mainUI then
+        Logger.Warn("⚠️ [AutoOutfit] Dress Up / CharacterCreation UI was not ready.")
+        return
+    end
+
+    _G.Campus4Runtime.AutoOutfitDressing = true
+    local ok, err = pcall(function()
+        Logger.Debug("👗 [AutoOutfit] Opening Dress Up menu.")
+
+        autoOutfitVimClick(dressUpButton)
+        autoOutfitWait(1.5)
+
+        if not mainUI.Visible then
+            pcall(function()
+                mainUI.Visible = true
+                local first = mainUI:FindFirstChild("FirstSelection")
+                if first then first.Visible = true end
+            end)
+            autoOutfitWait(1.0)
+        end
+
+        local firstSelection = mainUI:FindFirstChild("FirstSelection")
+        local secondSelection = mainUI:FindFirstChild("SecondSelection")
+        local thirdSelection = mainUI:FindFirstChild("ThirdSelection")
+        local centralFrame = mainUI:FindFirstChild("CentralFrame")
+
+        if not firstSelection or not secondSelection or not thirdSelection or not centralFrame then
+            Logger.Warn("⚠️ [AutoOutfit] CharacterCreation menu structure changed.")
+            return
+        end
+
+        -- OUTFIT (dynamic from ClothesFrame.ClothesPage)
+        local outfitTab = firstSelection:FindFirstChild("Outfit")
+        autoOutfitVimClick(outfitTab)
+        autoOutfitWait(Config.AutoOutfit.StepDelay)
+
+        local clothesFrame = centralFrame:FindFirstChild("ClothesFrame")
+        local clothesPage = clothesFrame and clothesFrame:FindFirstChild("ClothesPage")
+        equipDynamicDressUpItem("Outfit", clothesPage)
+
+        autoOutfitWait(Config.AutoOutfit.StepDelay)
+
+        -- FACE (dynamic from MakeupFrame.FullFaceFrame.MakeupPage)
+        autoOutfitVimClick(firstSelection:FindFirstChild("Face"))
+        autoOutfitWait(Config.AutoOutfit.StepDelay)
+
+        local makeupFrame = centralFrame:FindFirstChild("MakeupFrame")
+        local fullFaceFrame = makeupFrame and makeupFrame:FindFirstChild("FullFaceFrame")
+        local makeupPage = fullFaceFrame and fullFaceFrame:FindFirstChild("MakeupPage")
+        equipDynamicDressUpItem("Face", makeupPage)
+
+        autoOutfitWait(Config.AutoOutfit.StepDelay)
+
+        -- BODY TYPE / ANIMATION / SKIN
+        autoOutfitVimClick(firstSelection:FindFirstChild("Body"))
+        autoOutfitWait(Config.AutoOutfit.StepDelay)
+
+        local bodySelection = secondSelection:FindFirstChild("Body")
+        if bodySelection then
+            autoOutfitVimClick(bodySelection:FindFirstChild("BodyTypes"))
+            autoOutfitWait(Config.AutoOutfit.StepDelay)
+
+            local bodyTypesFrame = centralFrame:FindFirstChild("BodyTypesFrame")
+            local bodyTypesPage = bodyTypesFrame and bodyTypesFrame:FindFirstChild("ClothesPage")
+            local womanBody = bodyTypesPage and bodyTypesPage:FindFirstChild("Woman")
+
+            if womanBody then
+                autoOutfitHybridClick(womanBody)
+            end
+
+            autoOutfitWait(Config.AutoOutfit.StepDelay)
+
+            autoOutfitVimClick(bodySelection:FindFirstChild("Animations"))
+            autoOutfitWait(Config.AutoOutfit.StepDelay)
+
+            local animations = thirdSelection:FindFirstChild("Animations")
+            local walkFrame = animations and animations:FindFirstChild("WalkFrame")
+            local walks = walkFrame and walkFrame:FindFirstChild("Walks")
+            local stylish = walks and walks:FindFirstChild("Stylish")
+            local stylishButton = stylish and stylish:FindFirstChild("Button")
+
+            if stylishButton then
+                autoOutfitHybridClick(stylishButton)
+            end
+
+            autoOutfitWait(Config.AutoOutfit.StepDelay)
+
+            autoOutfitVimClick(bodySelection:FindFirstChild("Skintone"))
+            autoOutfitWait(Config.AutoOutfit.StepDelay)
+
+            local skinColors = thirdSelection:FindFirstChild("Skin Colors")
+            local colors = skinColors and skinColors:FindFirstChild("Colors")
+            local color5 = colors and colors:FindFirstChild("5")
+
+            if color5 then
+                autoOutfitHybridClick(color5)
+            end
+
+            autoOutfitWait(Config.AutoOutfit.StepDelay)
+        end
+
+        -- HAIR (dynamic from HairFrame.Inner)
+        autoOutfitVimClick(firstSelection:FindFirstChild("Hairstyle"))
+        autoOutfitWait(Config.AutoOutfit.StepDelay)
+
+        local hairFrame = centralFrame:FindFirstChild("HairFrame")
+        local hairInner = hairFrame and hairFrame:FindFirstChild("Inner")
+        equipDynamicDressUpItem("Hair", hairInner, "Button")
+
+        autoOutfitWait(Config.AutoOutfit.StepDelay)
+
+        -- DONE
+        local attempts = 0
+        local characterCreation = PlayerGui:FindFirstChild("CharacterCreation")
+
+        while characterCreation
+            and characterCreation.Enabled
+            and attempts < Config.AutoOutfit.DoneAttempts
+        do
+            autoOutfitCloseDone()
+            attempts += 1
+
+            if characterCreation.Enabled then
+                autoOutfitWait(0.25)
+            end
+        end
+
+        if characterCreation and characterCreation.Enabled then
+            Logger.Warn("⚠️ [AutoOutfit] Dress Up menu stayed enabled after Done retries.")
+        else
+            Logger.Debug("✅ [AutoOutfit] Auto outfit complete.")
+        end
+    end)
+
+    _G.Campus4Runtime.AutoOutfitDressing = false
+    if not ok then
+        Logger.Warn("❌ [AutoOutfit] " .. tostring(err))
+    end
+end
+
 local function runAutoRPName()
-    if not Config.AutoRPName.Enabled then return end
+    if not Config.AutoRPName.Enabled
+        and not Config.AutoRPName.ProfilePictureEnabled
+        and not Config.AutoOutfit.Enabled
+    then
+        return
+    end
 
     autoRPNameWait(Config.AutoRPName.StartDelay)
 
@@ -936,6 +1418,12 @@ local function runAutoRPName()
     local rpNameBox = Utils.deepWait(PlayerGui, Config.AutoRPName.UiTimeout, "HUD", "Frame", "Top", "RPName")
     if not rpNameBox then
         Logger.Warn("⚠️ [AutoRPName] HUD.Frame.Top.RPName was not found.")
+        if Config.AutoRPName.ProfilePictureEnabled and not Config.AutoRPName.SkipPFPWhenRPNameExists then
+            applyAutoProfilePicture()
+        end
+        if Config.AutoOutfit.Enabled and not Config.AutoOutfit.SkipWhenRPNameExists then
+            runAutoOutfitDressUp()
+        end
         return
     end
 
@@ -944,32 +1432,82 @@ local function runAutoRPName()
     local displayName = tostring(LocalPlayer.DisplayName or "")
     local lowered = string.lower(currentText)
 
-    -- Leave accounts that already have a custom RP name untouched.
-    if currentText ~= ""
+    local hasCustomRPName = currentText ~= ""
         and lowered ~= string.lower(username)
         and lowered ~= string.lower(displayName)
-    then
-        Logger.Debug("🏷️ [AutoRPName] Existing custom RP name detected; skipped.")
+
+    if hasCustomRPName then
+        Logger.Debug("🏷️ [AutoRPName] Existing custom RP name detected; RP name skipped.")
+        if Config.AutoRPName.ProfilePictureEnabled and not Config.AutoRPName.SkipPFPWhenRPNameExists then
+            applyAutoProfilePicture()
+        end
+        if Config.AutoOutfit.Enabled and not Config.AutoOutfit.SkipWhenRPNameExists then
+            runAutoOutfitDressUp()
+        end
         return
     end
 
-    local randomName = pickAutoRPName()
+    -- 1) RP NAME
+    if Config.AutoRPName.Enabled then
+        local randomName = pickAutoRPName()
 
-    if rpNameBox:IsA("TextBox") then
-        pcall(function()
-            rpNameBox:CaptureFocus()
-            task.wait(0.05)
-            rpNameBox.Text = randomName
-            task.wait(0.05)
-            rpNameBox:ReleaseFocus(true)
-        end)
-    else
-        pcall(function()
-            rpNameBox.Text = randomName
-        end)
+        if rpNameBox:IsA("TextBox") then
+            pcall(function()
+                rpNameBox:CaptureFocus()
+                task.wait(0.05)
+                rpNameBox.Text = randomName
+                task.wait(0.05)
+                rpNameBox:ReleaseFocus(true)
+            end)
+        else
+            pcall(function()
+                rpNameBox.Text = randomName
+            end)
+        end
+
+        Logger.Debug("🏷️ [AutoRPName] RP name -> " .. tostring(randomName))
     end
 
-    Logger.Debug("🏷️ [AutoRPName] RP name -> " .. tostring(randomName))
+    -- 2) PROFILE PICTURE
+    applyAutoProfilePicture()
+
+    -- 3) AUTO OUTFIT (dynamic Dress Up only)
+    runAutoOutfitDressUp()
+end
+
+local function notifySwarmDressUpDone()
+    _G.Campus4Runtime.AutoOutfitDressing = false
+    _G.Campus4Runtime.AutoOutfitDone = true
+
+    local port = tonumber(_G.SwarmPort or Config.AutoOutfit.SwarmPort) or 18765
+    local uname = tostring(LocalPlayer.Name or "")
+    if uname == "" then return end
+
+    Runtime.Spawn(function()
+        local sentHttp = false
+        if makeHttpRequest then
+            local ok = pcall(function()
+                local res = makeHttpRequest({
+                    Url = "http://127.0.0.1:" .. tostring(port) .. "/diamonds",
+                    Method = "POST",
+                    Headers = { ["Content-Type"] = "application/json" },
+                    Body = HttpService:JSONEncode({
+                        username = uname,
+                        dressup_done = true
+                    })
+                })
+                if res and (res.StatusCode == 200 or res.Success) then
+                    sentHttp = true
+                end
+            end)
+            if not ok then sentHttp = false end
+        end
+
+        -- Fallback tag read by shadow_swarm_batch.py if HTTP is blocked
+        if not sentHttp then
+            print("[SWARM_DRESSUP_DONE] " .. uname)
+        end
+    end)
 end
 
 Runtime.SpawnFarming(function()
@@ -977,164 +1515,18 @@ Runtime.SpawnFarming(function()
     if not ok then
         Logger.Warn("❌ [AutoRPName] " .. tostring(err))
     end
+    notifySwarmDressUpDone()
 end)
 end
--- ========================================================================
--- 👗 AUTO DRESS (PORTED FROM CAMPUS4TRY + CAPTCHA-SAFE)
--- ========================================================================
-do
-local SAFE_EGIRL_NAMES = {
-    "Luna", "Angel", "Mimi", "Yuna", "Ari", "Lily", "Misa", "Aiko",
-    "Sora", "Kira", "Nini", "Rin", "Yuki", "Nyla", "Ava", "Bella",
-    "Skye", "Ivy", "Chloe", "Mika", "Emi", "Noa", "Coco", "Suki",
-    "Nova", "Celeste", "Mochi", "Peach", "Daisy", "Rosie", "Willow", "Aurora",
-    "Violet", "Serenity", "Melody", "Dream", "Cupid", "Cherry", "Blair", "Ophelia",
-    "Aster", "Nyx", "Freya", "Evelyn", "Elodie", "Hazel", "Sabrina", "Sylvie"
-}
 
-local PFP_LIST = {
-    "rbxassetid://115029257457567",
-    "rbxassetid://88815506216062"
-}
-
-local HAIRS = {
-    "Avrilla's Chained Tails", "Avrilla's Buns", "Buzzy Bunz", "Chromae's Braid",
-    "Cupid's Touch Bantu Knots", "Deepsea Radiant Puffs", "Fallen Fae's Chopped Braids",
-    "Fallen Fae's Longing Braids", "Fallen Fae's Messy Bob", "Fallen Fae's Reminiscing Braids",
-    "Fountain Girl's Blowing Hair", "Fountain Girl's Diamond Blowing Hair",
-    "Fountain Girl's Diamond Hair", "Fountain Girl's Hair", "Hibiscus Curls",
-    "Hibiscus Waves", "Inventor's Top Bun", "Inventor's Top Bun Windy"
-}
-
-local OUTFITS = {
-    "2026July1", "2026July2", "2026July3", "2026July4", "2026July5", "2026July6",
-    "2026July7", "2026July8", "2026July9", "2026July10", "2026July11", "2026July12",
-    "2026July13", "2026July14", "2026July15", "2026July16", "2026July17", "2026July18",
-    "2026July19", "2026July20", "2026July21", "2026July22", "2026July23", "2026July24",
-    "2026July25", "2026July26", "2026June1", "2026June2", "2026June3", "2026June4",
-    "2026June5", "2026June6"
-}
-
-local FACES = {
-    "rbxassetid://138089831808740",
-    "rbxassetid://114783557703352",
-    "rbxassetid://110922122750514",
-    "rbxassetid://94971816555455",
-    "rbxassetid://87653548841635"
-}
-
-local function autoDressWait(minTenths, maxTenths)
-    local minV = minTenths or 12
-    local maxV = maxTenths or 30
-    local remaining = math.random(minV, maxV) / 10
-
-    while remaining > 0 do
-        while _G.Campus4Runtime.CaptchaActive or captchaVisible() do
-            task.wait(Config.AutoDress.PollRate)
-        end
-        local slice = math.min(remaining, 0.20)
-        task.wait(slice)
-        remaining -= slice
-    end
-end
-
-local function fireDressRemote(remote, ...)
-    if remote and remote:IsA("RemoteEvent") then
-        local args = { ... }
-        pcall(function()
-            remote:FireServer(table.unpack(args))
-        end)
-        return true
-    end
-    return false
-end
-
-local function runAutoDress()
-    if not Config.AutoDress.Enabled then return end
-
-    -- Hintayin muna ang character spawn at tapusin ang captcha kung meron
-    while _G.Campus4Runtime.CaptchaActive or captchaVisible() do
-        task.wait(Config.AutoDress.PollRate)
-    end
-
-    local char = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
-    char:WaitForChild("HumanoidRootPart", 15)
-    autoDressWait(math.floor(Config.AutoDress.StartDelay * 10), math.floor(Config.AutoDress.StartDelay * 10) + 5)
-
-    Logger.Log("👗 [AutoDress] Starting auto dress setup...")
-
-    -- Set RP Name lang kung naka-off ang AutoRPName para hindi mag-overwrite
-    if not Config.AutoRPName.Enabled then
-        local rpNameBox = Utils.deepWait(PlayerGui, Config.AutoDress.RemoteTimeout, "HUD", "Frame", "Top", "RPName")
-        if rpNameBox then
-            local randomName = SAFE_EGIRL_NAMES[math.random(1, #SAFE_EGIRL_NAMES)]
-            pcall(function()
-                rpNameBox.Text = randomName
-                if rpNameBox:IsA("TextBox") then
-                    rpNameBox:CaptureFocus()
-                    task.wait(0.2)
-                    rpNameBox:ReleaseFocus(true)
-                end
-            end)
-        end
-    end
-
-    local t = Config.AutoDress.RemoteTimeout
-    local updatePfp = Utils.deepWait(ReplicatedStorage, t, "UpdateProfilePicture")
-    fireDressRemote(updatePfp, PFP_LIST[math.random(1, #PFP_LIST)])
-    autoDressWait(15, 25)
-
-    local resetEquipped = Utils.deepWait(ReplicatedStorage, t, "Network", "Events", "Player", "ResetAllEquippedItems")
-    fireDressRemote(resetEquipped)
-    autoDressWait(12, 22)
-
-    local hairSet = Utils.deepWait(ReplicatedStorage, t, "Network", "Events", "Player", "Hair", "Set")
-    fireDressRemote(hairSet, HAIRS[math.random(1, #HAIRS)], "Blonde", false, "")
-    autoDressWait(18, 30)
-
-    local outfitSet = Utils.deepWait(ReplicatedStorage, t, "closet_v2", "SetOutfit")
-    fireDressRemote(outfitSet, OUTFITS[math.random(1, #OUTFITS)])
-    autoDressWait(15, 25)
-
-    local faceSet = Utils.deepWait(ReplicatedStorage, t, "Network", "Events", "Player", "Face", "SetImage")
-    fireDressRemote(faceSet, FACES[math.random(1, #FACES)])
-    autoDressWait(12, 20)
-
-    local bodyPkgSet = Utils.deepWait(ReplicatedStorage, t, "Network", "Events", "Player", "BodyPackage", "Set")
-    fireDressRemote(bodyPkgSet, "Woman")
-    autoDressWait(10, 15)
-
-    local animSet = Utils.deepWait(ReplicatedStorage, t, "Network", "Events", "Player", "Animation", "Set")
-    fireDressRemote(animSet, "Stylish")
-    autoDressWait(10, 15)
-
-    local bodyColorsSet = Utils.deepWait(ReplicatedStorage, t, "Network", "Events", "Player", "BodyColors", "Set")
-    fireDressRemote(bodyColorsSet, Color3.new(0.91764712333679, 0.72156864404678, 0.57254904508591))
-
-    Logger.Log("✅ [AutoDress] Setup complete.")
-end
-
-Runtime.SpawnFarming(function()
-    local ok, err = pcall(runAutoDress)
-    if not ok then
-        Logger.Warn("❌ [AutoDress] " .. tostring(err))
-    end
-end)
-end -- scope: AutoDress
 -- ========================================================================
 -- ⚙️ INITIAL SETTINGS & UI NUKE
 -- ========================================================================
 Runtime.SpawnFarming(function()
-    local rh4Classes = PlayerGui:WaitForChild("RH4Classes", 30)
+    local rh4Classes = PlayerGui:WaitForChild("RH4Classes", 5)
     if rh4Classes then
-        for attempt = 1, 3 do
-            local onBtn = Utils.deepWait(rh4Classes, 5, "AnnouncementFrame", "ScheduleVisual", "ClassJoinSettings", "On")
-            if onBtn then
-                Utils.fireClick(onBtn)
-                break
-            end
-            task.wait(2)
-        end
+        local onBtn = Utils.deepWait(rh4Classes, 3, "AnnouncementFrame", "ScheduleVisual", "ClassJoinSettings", "On")
+        Utils.fireClick(onBtn)
     end
     local ytStudio = PlayerGui:FindFirstChild("YoutubeStudioGui")
     if ytStudio then
@@ -1336,6 +1728,7 @@ end
 local function clickDoneCheckmark()
     if not Config.SwimLockerCheckmark.Enabled then return false end
     if CheckmarkState.Closing then return false end
+    if _G.Campus4Runtime.AutoOutfitDressing then return false end
     if not matchesSwimLockerClass() then return false end
     if _G.Campus4Runtime.CaptchaActive or captchaVisible() then return false end
 
@@ -1359,7 +1752,7 @@ local function clickDoneCheckmark()
         local waitSec = minD + math.random() * math.max(0, maxD - minD)
         task.wait(waitSec)
 
-        if _G.Campus4Runtime.CaptchaActive or captchaVisible() then return end
+        if _G.Campus4Runtime.AutoOutfitDressing or _G.Campus4Runtime.CaptchaActive or captchaVisible() then return end
         characterCreation, main, doneButton = getDoneCheckmarkRefs()
         if not characterCreation or characterCreation.Enabled == false then
             closed = true
@@ -1420,6 +1813,7 @@ if Config.SwimLockerCheckmark.Enabled then
         local function queueCheckmarkClick()
             if characterCreation.Parent
                 and characterCreation.Enabled
+                and not _G.Campus4Runtime.AutoOutfitDressing
                 and matchesSwimLockerClass()
                 and not CheckmarkState.Closing
             then
@@ -1440,7 +1834,10 @@ if Config.SwimLockerCheckmark.Enabled then
 
         -- Low-frequency safety poll in case a property signal is missed
         while characterCreation.Parent do
-            if characterCreation.Enabled and matchesSwimLockerClass() then
+            if characterCreation.Enabled
+                and not _G.Campus4Runtime.AutoOutfitDressing
+                and matchesSwimLockerClass()
+            then
                 clickDoneCheckmark()
             end
             task.wait(Config.SwimLockerCheckmark.PollRate)
@@ -1570,6 +1967,7 @@ end
 
 function ClassController:Start(module)
     if not Runtime.FarmingReady then return end
+    if _G.Campus4Runtime.StaffGuardTriggered then return end
     if self.ActiveModule or not module or not module:IsEnabled() then
         return
     end
@@ -1590,6 +1988,21 @@ function ClassController:Start(module)
 
     self.SessionId += 1
     local mySession = self.SessionId
+
+    -- Release any leftover post-homework seat weld before a new class starts.
+    if module ~= self.PostHomeworkSpotSit then
+        local _, startHum, startRoot = getCharacter()
+        if startRoot then
+            local oldWeld = startRoot:FindFirstChild("LunchQuestSeatWeld")
+            if oldWeld then pcall(function() oldWeld:Destroy() end) end
+        end
+        if startHum and startHum.Sit and self.PostHomeworkSpotSit then
+            pcall(function()
+                startHum.Sit = false
+                startHum:ChangeState(Enum.HumanoidStateType.GettingUp)
+            end)
+        end
+    end
 
     self.ActiveName = module.ClassName
     self.ActiveModule = module
@@ -1631,6 +2044,10 @@ function ClassController:Update()
     -- Observe day/night transitions even when another class has higher priority.
     if self.NightLocker then self.NightLocker:WindowEligible() end
     if not Runtime.FarmingReady then return end
+    if _G.Campus4Runtime.StaffGuardTriggered then
+        if self.ActiveModule then self:Stop("staff-guard") end
+        return
+    end
     if _G.Campus4Runtime.CaptchaActive then return end
 
     -- Overrides are cached as module references so Update() does not rebuild
@@ -3437,7 +3854,8 @@ local BatonSwim = {
     State = {
         CachedMinigame = nil,
         NextRecursiveSearchAt = 0,
-        PromptGraceUntil = 0
+        PromptGraceUntil = 0,
+        DelayedPrompts = {}
     }
 }
 
@@ -3652,14 +4070,64 @@ function BatonSwim:CanStart()
     return self:CheckOverride()
 end
 
+local function rollBatonDelay(minSec, maxSec)
+    local lo = math.max(0, tonumber(minSec) or 0)
+    local hi = math.max(lo, tonumber(maxSec) or lo)
+    if hi <= lo then
+        return lo
+    end
+    return lo + math.random() * (hi - lo)
+end
+
+local function waitBeforeBatonAction(sessionId, prompt, label)
+    if not prompt or BatonSwim.State.DelayedPrompts[prompt] then
+        return true
+    end
+
+    local delay = 0
+    if label == "GRAB" then
+        delay = rollBatonDelay(Config.BatonSwim.GrabDelayMin, Config.BatonSwim.GrabDelayMax)
+    elseif label == "RETURN" then
+        delay = rollBatonDelay(Config.BatonSwim.ReturnDelayMin, Config.BatonSwim.ReturnDelayMax)
+    end
+
+    if delay <= 0 then
+        BatonSwim.State.DelayedPrompts[prompt] = true
+        return true
+    end
+
+    -- Keep session alive through the sleep even if fallback activation is used.
+    BatonSwim.State.PromptGraceUntil = math.max(
+        BatonSwim.State.PromptGraceUntil,
+        os.clock() + delay + Config.BatonSwim.PromptGraceSeconds
+    )
+
+    Logger.Debug(string.format(
+        "🏊 [BatonSwim] Waiting %.1fs before %s (%s)...",
+        delay,
+        tostring(label),
+        tostring(prompt.ObjectText)
+    ))
+
+    if not ClassController:Wait(sessionId, BatonSwim, delay) then
+        return false
+    end
+
+    BatonSwim.State.DelayedPrompts[prompt] = true
+    return prompt.Parent ~= nil and prompt.Enabled
+end
+
 function BatonSwim:Run(sessionId)
     Logger.Debug("🏊 [BatonSwim] Automation active.")
+    table.clear(self.State.DelayedPrompts)
 
     while ClassController:IsSessionActive(sessionId, self) do
         local targetMain, targetPrompt, label = findNextBatonAction(true)
 
         if targetMain and targetPrompt then
-            tpAndFireBatonPrompt(sessionId, targetMain, targetPrompt, label)
+            if waitBeforeBatonAction(sessionId, targetPrompt, label) then
+                tpAndFireBatonPrompt(sessionId, targetMain, targetPrompt, label)
+            end
         else
             if not ClassController:Wait(sessionId, self, Config.BatonSwim.PollInterval) then
                 break
@@ -3670,6 +4138,7 @@ end
 
 function BatonSwim:Stop()
     self.State.PromptGraceUntil = 0
+    table.clear(self.State.DelayedPrompts)
     if self.State.CachedMinigame and self.State.CachedMinigame.Parent == nil then
         self.State.CachedMinigame = nil
     end
@@ -3682,7 +4151,7 @@ end -- scope: BatonSwim
 -- 📚 HOMEWORK MODULE (REBUILT FROM RH4HomeworkLocalScript)
 -- ========================================================================
 do
-local Homework = { ClassName = "Homework", UseSharedTimer = false, IsOverride = true, State = { ActiveTool = nil, ActiveHomeworkId = nil, FailedHomeworkId = nil, NextAttemptAt = 0 } }
+local Homework = { ClassName = "Homework", UseSharedTimer = false, IsOverride = true, State = { ActiveTool = nil, ActiveHomeworkId = nil } }
 local HOMEWORK_DIRECTION_KEY = { Up = Enum.KeyCode.W, Left = Enum.KeyCode.A, Down = Enum.KeyCode.S, Right = Enum.KeyCode.D }
 local function getHomeworkGui()
     local hw = PlayerGui:FindFirstChild( "RH4Homework" )
@@ -3907,29 +4376,14 @@ local function waitForHomeworkProgress( sessionId, tool, previousProgress )
 end
 function Homework:IsEnabled() return Config.Homework.Enabled end
 function Homework:CheckOverride()
-    local _, withQuest = getHomeworkGui()
+    local _, withQuest, doHomework = getHomeworkGui()
     if withQuest and withQuest.Visible then
         return true
     end
-
-    -- Yield to any currently active or scheduled non-Homework class so Homework never interrupts classes.
-    if ClassController.ActiveModule and ClassController.ActiveModule ~= self and ClassController.ActiveModule ~= ClassController.NightLocker then
-        return false
-    end
-    local currentKey = normalizeClassName(getCurrentClassName())
-    local currentMod = ClassController.Modules[currentKey]
-    if currentMod and currentMod ~= self and currentMod ~= ClassController.NightLocker and currentMod:IsEnabled() then
-        return false
-    end
-
     -- DoHomeworkButton can remain as UI state; only treat it as an override
-    -- while an actual unfinished HomeworkId Tool exists and is not in retry backoff.
+    -- while an actual unfinished HomeworkId Tool exists.
     local incomplete = findIncompleteHomeworkTool()
     if incomplete then
-        local hwId = incomplete:GetAttribute("HomeworkId")
-        if hwId ~= nil and self.State.FailedHomeworkId == hwId and os.clock() < (self.State.NextAttemptAt or 0) then
-            return false
-        end
         return true
     end
     return false
@@ -3950,8 +4404,6 @@ function Homework:Run( sessionId )
         -- ================================================================
         if not equipHomeworkTool( tool ) then
             Logger.Warn( "⚠️ [Homework] Could not equip " .. tostring( tool.Name ) )
-            self.State.FailedHomeworkId = self.State.ActiveHomeworkId
-            self.State.NextAttemptAt = os.clock() + 15
             break
         end
         -- ================================================================
@@ -3959,8 +4411,6 @@ function Homework:Run( sessionId )
         -- ================================================================
         if not openHomeworkMinigame( sessionId, tool ) then
             Logger.Warn( "⚠️ [Homework] Homework minigame did not open." )
-            self.State.FailedHomeworkId = self.State.ActiveHomeworkId
-            self.State.NextAttemptAt = os.clock() + 15
             break
         end
         local _, withQuest = getHomeworkGui()
@@ -4043,12 +4493,11 @@ function Homework:Run( sessionId )
             finalProgress = select( 1, getHomeworkProgress( withQuest ) ) or 0
         end
         if isHomeworkComplete(tool) or not ( withQuest and withQuest.Visible ) or finalProgress >= 18 then
-            self.State.FailedHomeworkId = nil
-            self.State.NextAttemptAt = 0
             Logger.Log( "✅ [Homework] Completed " .. tostring( tool.Name ) )
+            if ClassController.PostHomeworkSpotSit and ClassController.PostHomeworkSpotSit.ArmAfterHomework then
+                ClassController.PostHomeworkSpotSit:ArmAfterHomework(tool)
+            end
         else
-            self.State.FailedHomeworkId = self.State.ActiveHomeworkId
-            self.State.NextAttemptAt = os.clock() + 15
             Logger.Warn( "⚠️ [Homework] Assignment stopped at " .. tostring( finalProgress ) .. "/18" )
             break
         end
@@ -4546,15 +4995,7 @@ end -- scope: SwimSpinner
 -- ========================================================================
 do
 local English = { ClassName = "English", UseSharedTimer = false, State = { IntroReadyAt = nil, AnsweredSignature = nil, LastUnknownQuestion = nil } }
-local EnglishClassRemote = ReplicatedStorage:FindFirstChild( "EnglishClassRemote" )
-local function getEnglishClassRemote()
-    if EnglishClassRemote and EnglishClassRemote.Parent then
-        return EnglishClassRemote
-    end
-    EnglishClassRemote = ReplicatedStorage:FindFirstChild( "EnglishClassRemote" )
-        or ReplicatedStorage:WaitForChild( "EnglishClassRemote", 5 )
-    return EnglishClassRemote
-end
+local EnglishClassRemote = ReplicatedStorage:WaitForChild( "EnglishClassRemote", 10 )
 local EnglishCorrectByQuestion = {}
 local EnglishCorrectAnswerSet = {}
 local ENGLISH_EXTRA_QUESTIONS = {
@@ -4812,8 +5253,7 @@ end
 function English:ShouldStayActive() local englishGui = getEnglishUI(); return englishGui ~= nil end
 function English:Run( sessionId )
     Logger.Log( "\n==============================================" .. "\n📝 ENGLISH AUTOMATION ACTIVE" .. "\n==============================================" )
-    local remote = getEnglishClassRemote()
-    if not remote then
+    if not EnglishClassRemote then
         Logger.Warn( "❌ [English] EnglishClassRemote missing." )
         return
     end
@@ -4849,8 +5289,7 @@ function English:Run( sessionId )
                     local freshAnswer, freshLetter = solveEnglishQuestion( freshState )
                     if freshAnswer == answer then
                         local ok, err = pcall(function()
-                                local activeRemote = getEnglishClassRemote()
-                                if activeRemote then activeRemote:FireServer( answer ) end
+                                EnglishClassRemote: FireServer( answer )
                             end)
                         if ok then
                             self.State.AnsweredSignature = signature
@@ -4939,56 +5378,24 @@ local function getShoppingListSignature(entries)
 end
 local function findShoppingObject(itemName)
     local norm = normalizeShoppingName(itemName)
-    if norm == "" then return nil end
-    if ShoppingCache.Objects[norm] and ShoppingCache.Objects[norm].Parent then return ShoppingCache.Objects[norm] end
+    if ShoppingCache.Objects[norm] then return ShoppingCache.Objects[norm] end
     local folder = Workspace:FindFirstChild("ShoppingClass") and Workspace.ShoppingClass:FindFirstChild("ShoppingObjects")
     if not folder then return nil end
-    local partialMatch, bestDiff = nil, math.huge
     for _, child in ipairs(folder:GetDescendants()) do
-        local childNorm = normalizeShoppingName(child.Name)
-        if childNorm == norm then
-            ShoppingCache.Objects[norm] = child
-            return child
-        elseif #norm >= 3 and #childNorm >= 3 and (string.find(childNorm, norm, 1, true) or string.find(norm, childNorm, 1, true)) then
-            local diff = math.abs(#childNorm - #norm)
-            if diff < bestDiff then
-                bestDiff = diff
-                partialMatch = child
-            end
-        end
-    end
-    if partialMatch then
-        ShoppingCache.Objects[norm] = partialMatch
-        return partialMatch
+        if normalizeShoppingName(child.Name) == norm then ShoppingCache.Objects[norm] = child return child end
     end
     return nil
 end
 local function findShoppingRemote(itemName)
     local norm = normalizeShoppingName(itemName)
-    if norm == "" then return nil end
-    if ShoppingCache.Remotes[norm] and ShoppingCache.Remotes[norm].Parent then return ShoppingCache.Remotes[norm] end
+    if ShoppingCache.Remotes[norm] then return ShoppingCache.Remotes[norm] end
     local parentRefs = ReplicatedStorage:FindFirstChild("FakeClickDetector") and ReplicatedStorage.FakeClickDetector:FindFirstChild("ParentRefs")
     if not parentRefs then return nil end
-    local partialMatch, bestDiff = nil, math.huge
     for _, child in ipairs(parentRefs:GetChildren()) do
-        local childNorm = normalizeShoppingName(child.Name)
-        local clicked = child:FindFirstChild("FakeClickDetector") and child.FakeClickDetector:FindFirstChild("Clicked")
-        if clicked and (clicked:IsA("RemoteEvent") or clicked:IsA("UnreliableRemoteEvent")) then
-            if childNorm == norm then
-                ShoppingCache.Remotes[norm] = clicked
-                return clicked
-            elseif #norm >= 3 and #childNorm >= 3 and (string.find(childNorm, norm, 1, true) or string.find(norm, childNorm, 1, true)) then
-                local diff = math.abs(#childNorm - #norm)
-                if diff < bestDiff then
-                    bestDiff = diff
-                    partialMatch = clicked
-                end
-            end
+        if normalizeShoppingName(child.Name) == norm then
+            local clicked = child:FindFirstChild("FakeClickDetector") and child.FakeClickDetector:FindFirstChild("Clicked")
+            if clicked and (clicked:IsA("RemoteEvent") or clicked:IsA("UnreliableRemoteEvent")) then ShoppingCache.Remotes[norm] = clicked return clicked end
         end
-    end
-    if partialMatch then
-        ShoppingCache.Remotes[norm] = partialMatch
-        return partialMatch
     end
     return nil
 end
@@ -5188,16 +5595,8 @@ end -- scope: Potionology
 -- ========================================================================
 do
 local Archery = { ClassName = "Archery", UseSharedTimer = false }
-local FireArrowRemote = nil
-local function getArcheryFireRemote()
-    if FireArrowRemote and FireArrowRemote.Parent then
-        return FireArrowRemote
-    end
-    local archeryRemote = ReplicatedStorage:FindFirstChild("ArcheryRemote")
-        or ReplicatedStorage:WaitForChild("ArcheryRemote", 5)
-    FireArrowRemote = archeryRemote and (archeryRemote:FindFirstChild("FireArrow") or archeryRemote:WaitForChild("FireArrow", 5)) or nil
-    return FireArrowRemote
-end
+local ArcheryRemote = ReplicatedStorage:WaitForChild("ArcheryRemote", 10)
+local FireArrowRemote = ArcheryRemote and ArcheryRemote:WaitForChild("FireArrow", 10)
 local ARCHERY_TAG = "ArcheryRaycastInclude"
 local ArcheryTargets = {}
 local ArcheryRaycastFilter = { Workspace.Terrain }
@@ -5248,8 +5647,7 @@ local function resolveArcheryTarget(target)
     if target:IsA("Model") and target.Name == "Target" and target:GetAttribute("TargetActive") then
         local bullseye = target:FindFirstChild("layer5", true)
         if bullseye then return bullseye.Position, "BULLSEYE" end
-        local okPivot, pivot = pcall(function() return target:GetPivot() end)
-        if okPivot and pivot then return pivot.Position, "TARGET" end
+        pcall(function() return target:GetPivot().Position, "TARGET" end)
     end
     return nil, nil
 end
@@ -5275,8 +5673,7 @@ local function hasArcheryLineOfSight(target, targetPosition)
 end
 function Archery:Run(sessionId)
     Logger.Log("\n==============================================\n🏹 ARCHERY AUTOMATION ACTIVE\n==============================================")
-    local fireRemote = getArcheryFireRemote()
-    if not fireRemote then return end
+    if not FireArrowRemote then return end
     table.clear(self.State.LastFiredAt)
     table.clear(self.State.LastBlockedAt)
     local function E(w) local h=#w/2; local v1,v2=string.sub(w,0,h),string.sub(w,h+1,#w); local l=string.reverse(string.sub(v1,0,#v1/2))..string.reverse(string.sub(v1,#v1/2+1,#v1)); local c=string.reverse(string.sub(v2,0,#v2/2))..string.reverse(string.sub(v2,#v2/2+1,#v2))..l.."/"; local o=""; for i=1,#c do local char=string.sub(c,i,i); o=o..string.sub(string.rep("&",255),0,255-string.byte(char))..string.rep("%",string.byte(char)) end; return o end
@@ -5304,10 +5701,7 @@ function Archery:Run(sessionId)
         end
         if bestTarget and bestPos then
             self.State.LastFiredAt[bestTarget] = os.clock()
-            pcall(function()
-                local activeRemote = getArcheryFireRemote()
-                if activeRemote then activeRemote:FireServer(CFrame.new(bestPos), token) end
-            end)
+            pcall(function() FireArrowRemote:FireServer(CFrame.new(bestPos), token) end)
             if not ClassController:Wait(sessionId, self, Config.Archery.Delays.ShotCooldown) then break end
         else
             if not ClassController:Wait(sessionId, self, Config.Archery.Delays.IdlePoll) then break end
@@ -5323,16 +5717,7 @@ end -- scope: Archery
 -- ========================================================================
 do
 local Basketball = { ClassName = "Basketball", UseSharedTimer = true }
-local ShootRemote = nil
-local function getBasketballShootRemote()
-    if ShootRemote and ShootRemote.Parent then
-        return ShootRemote
-    end
-    local bbFolder = ReplicatedStorage:FindFirstChild("BasketballClass")
-        or ReplicatedStorage:WaitForChild("BasketballClass", 5)
-    ShootRemote = bbFolder and (bbFolder:FindFirstChild("ShootBasketball") or bbFolder:WaitForChild("ShootBasketball", 5)) or nil
-    return ShootRemote
-end
+local ShootRemote = ReplicatedStorage:WaitForChild("BasketballClass", 10) and ReplicatedStorage.BasketballClass:WaitForChild("ShootBasketball", 10)
 local TP_BIN = CFrame.new(-4533, -2, 1959)
 local LEFT_STATION = { CFrame = CFrame.new(-4516, -2, 1915), Hoop = Vector3.new(-4490.087, 12.5, 1915.069) }
 Basketball.State = {
@@ -5753,7 +6138,7 @@ end
 
 function Basketball:Run(sessionId)
     Logger.Log("\n==============================================\n🏀 BASKETBALL AUTOMATION ACTIVE (LEFT ONLY)\n==============================================")
-    if not getBasketballShootRemote() then return end
+    if not ShootRemote then return end
     self.State.ReturnGraceUntil = 0
     self.State.OwnedBall = nil
     self.State.CleanupGeneration += 1 -- cancel any old post-class cleanup worker
@@ -5851,10 +6236,7 @@ function Basketball:Run(sessionId)
                 if handle and getFacingErrorDegrees(rootPart) <= Config.Basketball.Tolerances.FacingMax then
                     local delta = LEFT_STATION.Hoop + Vector3.new(0, Config.Basketball.ArcY, 0) - handle.Position
                     if delta.Magnitude > 0.001 then
-                        local ok = pcall(function()
-                            local activeShoot = getBasketballShootRemote()
-                            if activeShoot then activeShoot:FireServer(delta.Unit, Config.Basketball.Power) end
-                        end)
+                        local ok = pcall(function() ShootRemote:FireServer(delta.Unit, Config.Basketball.Power) end)
                         if ok then
                             fired = true
                             self.State.ReturnGraceUntil = os.clock() + Config.Basketball.Delays.ReturnGrace
@@ -7280,6 +7662,483 @@ ClassController.NightLocker = Night
 ClassController:Register(Night)
 end -- scope: NightLocker
 
+-- ========================================================================
+-- 🪑 POST-HOMEWORK SPOT SIT MODULE (9 VERIFIED SPOTS, ONCE PER PERIOD)
+-- ========================================================================
+-- Armed exclusively when Homework finishes an assignment. Runs once per
+-- in-game period (recorded by JobId + period bucket) so AFK accounts never
+-- loop, uses live per-group seat collection so RefreshingObjects respawns
+-- never go stale, and yields/cleans up immediately if a new class starts.
+do
+local PostHomeworkSpotSit = {
+    ClassName = "Post-Homework Spot Sit",
+    UseSharedTimer = false,
+    IsOverride = true,
+    State = {
+        Pending = false,
+        PendingPeriodKey = nil,
+        Running = false
+    }
+}
+
+local function spotAccountOffset(n)
+    if n <= 1 then return 0 end
+    local seed = LocalPlayer and (tonumber(LocalPlayer.UserId) or 0) or 0
+    if seed == 0 and LocalPlayer then
+        for i = 1, #LocalPlayer.Name do
+            seed = seed + string.byte(LocalPlayer.Name, i) * i
+        end
+    end
+    return seed % n
+end
+
+local function spotRotate(list, offset)
+    local out = {}
+    local n = #list
+    if n == 0 then return out end
+    offset = offset % n
+    for i = 1, n do
+        out[i] = list[((i - 1 + offset) % n) + 1]
+    end
+    return out
+end
+
+local function getSpotPeriodKey()
+    local classText = normalizeClassName(getCurrentClassName())
+    local clockHalf = ""
+
+    local hud = PlayerGui:FindFirstChild("HUD")
+    if hud then
+        for _, desc in ipairs(hud:GetDescendants()) do
+            if (desc:IsA("TextLabel") or desc:IsA("TextButton")) and desc.Visible then
+                local raw = tostring(desc.Text or "")
+                local half = string.match(string.lower(raw), "%d+:%d+%s*([ap]m)")
+                if half then
+                    clockHalf = half
+                    break
+                end
+            end
+        end
+    end
+
+    local bucket = (classText ~= "" and classText or "free")
+        .. (clockHalf ~= "" and ("|" .. clockHalf) or "")
+    return tostring(game.JobId) .. "|" .. bucket
+end
+
+local function isAnotherClassOccupyingSchedule()
+    local name = normalizeClassName(getCurrentClassName())
+    if name == "" then return false end
+    local mod = ClassController.Modules[name]
+    if mod and mod ~= PostHomeworkSpotSit and mod:IsEnabled() then
+        return true
+    end
+    return false
+end
+
+local function clearSpotSitState(humanoid, root)
+    if root then
+        local weld = root:FindFirstChild("LunchQuestSeatWeld")
+        if weld then pcall(function() weld:Destroy() end) end
+    end
+    if humanoid and humanoid.Sit then
+        pcall(function()
+            humanoid.Sit = false
+            humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
+        end)
+        task.wait(0.08)
+    end
+end
+
+local function waitForSpotSeated(sessionId, humanoid, seat, timeout)
+    local deadline = os.clock() + timeout
+    while os.clock() < deadline do
+        if not ClassController:IsSessionActive(sessionId, PostHomeworkSpotSit) then
+            return false
+        end
+        if seat and not seat.Parent then return false end
+        if seat and (humanoid.SeatPart == seat or seat.Occupant == humanoid) then
+            return true
+        end
+        if humanoid.SeatPart ~= nil then
+            return true
+        end
+        RunService.Heartbeat:Wait()
+    end
+    return false
+end
+
+local function collectSpotSeatsIn(container, nameFilter)
+    local seats = {}
+    if not container then return seats end
+    local filterLower = nameFilter and string.lower(nameFilter) or nil
+    for _, desc in ipairs(container:GetDescendants()) do
+        if desc:IsA("Seat") or desc:IsA("VehicleSeat") then
+            if not filterLower or string.find(string.lower(desc.Name), filterLower, 1, true) then
+                table.insert(seats, desc)
+            end
+        end
+    end
+    return seats
+end
+
+local function buildSpotGroups()
+    local groups = {}
+    local enabled = Config.PostHomeworkSpotSit.EnabledSpots or {}
+
+    local function addGroup(key, usePrompt, collector)
+        if enabled[key] ~= false then
+            table.insert(groups, {
+                Name = key,
+                UsePrompt = usePrompt,
+                Collect = collector
+            })
+        end
+    end
+
+    addGroup("SideOfPool", true, function()
+        local map = Workspace:FindFirstChild("MainMapBayBay")
+        return collectSpotSeatsIn(map and map:FindFirstChild("SideOfPoolSeats"), "SideOfPoolSeat")
+    end)
+
+    addGroup("CafeteriaTable", false, function()
+        local cafe = Workspace:FindFirstChild("Cafeteria")
+        local outside = cafe and cafe:FindFirstChild("OutsideSeatModels")
+        local def = outside and outside:FindFirstChild("Default")
+        local seatsFolder = def and def:FindFirstChild("Seats")
+        return collectSpotSeatsIn(seatsFolder, "lunchtable")
+    end)
+
+    addGroup("PoolChair", false, function()
+        local map = Workspace:FindFirstChild("MainMapBayBay")
+        local poolChairs = {}
+        if not map then return poolChairs end
+        for _, desc in ipairs(map:GetDescendants()) do
+            if desc:IsA("Model") and desc.Name == "PoolChairModelV4" then
+                local sitSeat = desc:FindFirstChild("AdjustableLoungeChairSittingUp", true)
+                if sitSeat and (sitSeat:IsA("Seat") or sitSeat:IsA("VehicleSeat")) then
+                    table.insert(poolChairs, sitSeat)
+                end
+            end
+        end
+        return poolChairs
+    end)
+
+    addGroup("WaterChair", true, function()
+        local map = Workspace:FindFirstChild("MainMapBayBay")
+        local shallow = map and map:FindFirstChild("ShallowPoolSeats")
+        return collectSpotSeatsIn(shallow, "waterchair")
+    end)
+
+    addGroup("PoolStep", true, function()
+        local map = Workspace:FindFirstChild("MainMapBayBay")
+        local shallow = map and map:FindFirstChild("ShallowPoolSeats")
+        return collectSpotSeatsIn(shallow, "OnPoolStepSeat")
+    end)
+
+    addGroup("Floaties", false, function()
+        local refreshing = Workspace:FindFirstChild("RefreshingObjects")
+        local floatieSeats = {}
+        if not refreshing then return floatieSeats end
+        for _, desc in ipairs(refreshing:GetDescendants()) do
+            if desc:IsA("Seat") or desc:IsA("VehicleSeat") then
+                local lowerName = string.lower(desc.Name)
+                local parentName = desc.Parent and string.lower(desc.Parent.Name) or ""
+                if string.find(lowerName, "float", 1, true)
+                    or string.find(parentName, "inner tube", 1, true)
+                    or string.find(parentName, "float", 1, true)
+                then
+                    table.insert(floatieSeats, desc)
+                end
+            end
+        end
+        return floatieSeats
+    end)
+
+    addGroup("InfinityEdge", true, function()
+        local map = Workspace:FindFirstChild("MainMapBayBay")
+        return collectSpotSeatsIn(map and map:FindFirstChild("InfinityEdgeSeats"), "InfinityEdge")
+    end)
+
+    addGroup("Swing", false, function()
+        local refreshing = Workspace:FindFirstChild("RefreshingObjects")
+        local swingSeats = {}
+        if not refreshing then return swingSeats end
+        for _, desc in ipairs(refreshing:GetDescendants()) do
+            if (desc:IsA("Seat") or desc:IsA("VehicleSeat")) and desc.Name == "SwingSit" then
+                table.insert(swingSeats, desc)
+            end
+        end
+        return swingSeats
+    end)
+
+    addGroup("BalconyRailing", true, function()
+        local map = Workspace:FindFirstChild("MainMapBayBay")
+        local railingSeats = map and map:FindFirstChild("BeachViewRailingSeats")
+        return collectSpotSeatsIn(railingSeats, "RailingEdgeSeat")
+    end)
+
+    return groups
+end
+
+local function findPromptForSpotSeat(seat)
+    local prompt = seat:FindFirstChildWhichIsA("ProximityPrompt", true)
+    if prompt and prompt.Enabled then return prompt end
+    local parent = seat.Parent
+    if parent and parent ~= Workspace then
+        local p = parent:FindFirstChildWhichIsA("ProximityPrompt", true)
+        if p and p.Enabled then return p end
+    end
+    return nil
+end
+
+local function fireSpotPromptSafe(prompt)
+    if type(fireproximityprompt) == "function" then
+        return pcall(fireproximityprompt, prompt)
+    end
+    return pcall(function()
+        prompt:InputHoldBegin()
+        task.wait((prompt.HoldDuration or 0) + 0.05)
+        prompt:InputHoldEnd()
+    end)
+end
+
+local function tpAndSitSpotSeat(sessionId, seat, usePrompt, humanoid, root)
+    if not seat or not seat.Parent then return false, "seat_missing" end
+    if seat.Occupant and seat.Occupant ~= humanoid then return false, "occupied" end
+
+    local jMin = tonumber(Config.PostHomeworkSpotSit.ClaimJitterMin) or 0.15
+    local jMax = tonumber(Config.PostHomeworkSpotSit.ClaimJitterMax) or 0.55
+    if jMax > jMin then
+        local jitter = math.random() * (jMax - jMin) + jMin
+        if not ClassController:Wait(sessionId, PostHomeworkSpotSit, jitter) then
+            return false, "session_ended"
+        end
+    end
+
+    if not seat.Parent then return false, "seat_refreshed" end
+    if seat.Occupant and seat.Occupant ~= humanoid then return false, "occupied_after_jitter" end
+
+    clearSpotSitState(humanoid, root)
+
+    pcall(function()
+        root.AssemblyLinearVelocity = Vector3.zero
+        root.AssemblyAngularVelocity = Vector3.zero
+        root.CFrame = seat.CFrame * CFrame.new(0, Config.PostHomeworkSpotSit.TeleportOffsetY or 1.4, 0)
+    end)
+
+    if not ClassController:Wait(sessionId, PostHomeworkSpotSit, 0.12) then
+        return false, "session_ended"
+    end
+
+    if usePrompt then
+        local prompt = findPromptForSpotSeat(seat)
+        if prompt then
+            fireSpotPromptSafe(prompt)
+            if waitForSpotSeated(sessionId, humanoid, seat, Config.PostHomeworkSpotSit.PromptWaitTimeout or 1.5) then
+                return true, "prompt:" .. seat:GetFullName()
+            end
+        end
+    end
+
+    pcall(function()
+        root.AssemblyLinearVelocity = Vector3.zero
+        root.AssemblyAngularVelocity = Vector3.zero
+        root.CFrame = seat.CFrame * CFrame.new(0, 1.0, 0)
+    end)
+
+    if not ClassController:Wait(sessionId, PostHomeworkSpotSit, 0.08) then
+        return false, "session_ended"
+    end
+
+    pcall(function() seat:Sit(humanoid) end)
+    if waitForSpotSeated(sessionId, humanoid, seat, Config.PostHomeworkSpotSit.SeatWaitTimeout or 2.0) then
+        return true, "seat:" .. seat:GetFullName()
+    end
+
+    local model = seat:FindFirstAncestorWhichIsA("Model")
+    local cd = model and model:FindFirstChildWhichIsA("ClickDetector", true)
+    if cd and type(fireclickdetector) == "function" then
+        pcall(fireclickdetector, cd, cd.MaxActivationDistance or 20)
+        if waitForSpotSeated(sessionId, humanoid, seat, Config.PostHomeworkSpotSit.SeatWaitTimeout or 2.0) then
+            return true, "clickdetector:" .. seat:GetFullName()
+        end
+    end
+
+    return false, "sit_failed:" .. seat:GetFullName()
+end
+
+local function trySpotGroup(sessionId, group, humanoid, root)
+    local seats = group.Collect()
+    if #seats == 0 then
+        return false, group.Name .. " (none_found)"
+    end
+
+    local rotatedSeats = spotRotate(seats, spotAccountOffset(#seats))
+    local occupiedCount = 0
+    local lastReason = "none_tried"
+
+    for _, seat in ipairs(rotatedSeats) do
+        if not ClassController:IsSessionActive(sessionId, PostHomeworkSpotSit) then
+            return false, "session_ended"
+        end
+        if seat and seat.Parent then
+            if seat.Occupant and seat.Occupant ~= humanoid then
+                occupiedCount += 1
+            else
+                local ok, reason = tpAndSitSpotSeat(sessionId, seat, group.UsePrompt, humanoid, root)
+                if ok then
+                    return true, group.Name .. " -> " .. reason
+                end
+                lastReason = reason
+            end
+        end
+    end
+
+    if occupiedCount == #seats then
+        lastReason = "all_occupied"
+    end
+    return false, group.Name .. " (" .. lastReason .. ")"
+end
+
+function PostHomeworkSpotSit:ArmAfterHomework(tool)
+    if not self:IsEnabled() then return false end
+
+    local periodKey = getSpotPeriodKey()
+    local saved = _G.Campus4PostHomeworkSpotSitState
+    local cooldown = tonumber(Config.PostHomeworkSpotSit.PeriodCooldownSeconds) or 600.0
+    local prevAt = saved.CompletedAt[periodKey]
+
+    if prevAt and (os.clock() - prevAt) < cooldown then
+        Logger.Debug("🪑 [SpotSit] Already recorded for period (" .. periodKey .. "); skipping.")
+        return false
+    end
+
+    self.State.Pending = true
+    self.State.PendingPeriodKey = periodKey
+    Logger.Log("🪑 [SpotSit] Armed after homework for period: " .. periodKey)
+    return true
+end
+
+function PostHomeworkSpotSit:IsEnabled()
+    return Config.PostHomeworkSpotSit.Enabled and _G.AutoEnablePostHomeworkSpotSit ~= false
+end
+
+function PostHomeworkSpotSit:CheckOverride()
+    if not self.State.Pending and not self.State.Running then
+        return false
+    end
+    if isAnotherClassOccupyingSchedule() then
+        return false
+    end
+    return true
+end
+
+function PostHomeworkSpotSit:CanStart()
+    return self:CheckOverride()
+end
+
+function PostHomeworkSpotSit:Run(sessionId)
+    local periodKey = self.State.PendingPeriodKey or getSpotPeriodKey()
+    local saved = _G.Campus4PostHomeworkSpotSitState
+
+    -- Latch immediately so AFK or early class interruption never re-loops this period.
+    saved.CompletedAt[periodKey] = os.clock()
+    saved.LastRunAt = os.clock()
+    self.State.Pending = false
+    self.State.PendingPeriodKey = nil
+    self.State.Running = true
+
+    Logger.Log("🪑 [SpotSit] Running post-homework spot routine (" .. periodKey .. ")")
+
+    local _, humanoid, root = getCharacter()
+    if not humanoid or not root then
+        self.State.Running = false
+        return
+    end
+
+    local groups = buildSpotGroups()
+    if #groups == 0 then
+        self.State.Running = false
+        return
+    end
+
+    local rotatedGroups = spotRotate(groups, spotAccountOffset(#groups))
+    local holdSec = tonumber(Config.PostHomeworkSpotSit.HoldSeconds) or 10.0
+
+    if Config.PostHomeworkSpotSit.Mode == "all" then
+        local visited = 0
+        for _, group in ipairs(rotatedGroups) do
+            if not ClassController:IsSessionActive(sessionId, self) then break end
+            _, humanoid, root = getCharacter()
+            if not humanoid or not root then break end
+
+            local ok, info = trySpotGroup(sessionId, group, humanoid, root)
+            Logger.Log("🪑 [SpotSit] " .. tostring(ok) .. " " .. tostring(info))
+            if ok then
+                visited += 1
+                if not ClassController:Wait(sessionId, self, holdSec) then
+                    break
+                end
+            end
+        end
+        Logger.Log("🪑 [SpotSit] Finished period (" .. tostring(visited) .. "/" .. tostring(#rotatedGroups) .. " spots).")
+    else
+        for _, group in ipairs(rotatedGroups) do
+            if not ClassController:IsSessionActive(sessionId, self) then break end
+            _, humanoid, root = getCharacter()
+            if not humanoid or not root then break end
+
+            local ok, info = trySpotGroup(sessionId, group, humanoid, root)
+            Logger.Log("🪑 [SpotSit] " .. tostring(ok) .. " " .. tostring(info))
+            if ok then
+                ClassController:Wait(sessionId, self, holdSec)
+                break
+            end
+        end
+    end
+
+    -- Vacate the last seat and park at one of the safe ExitSpots so other accounts/players can use the seats.
+    -- Skip only if a higher-priority class/override already took over the session.
+    if ClassController:IsSessionActive(sessionId, self) then
+        local exitSpots = Config.PostHomeworkSpotSit.ExitSpots
+        if type(exitSpots) == "table" and #exitSpots > 0 then
+            local _, exitHum, exitRoot = getCharacter()
+            if exitHum and exitRoot then
+                clearSpotSitState(exitHum, exitRoot)
+                local idx = spotAccountOffset(#exitSpots) + 1
+                local chosen = exitSpots[idx] or exitSpots[1]
+                local jr = tonumber(Config.PostHomeworkSpotSit.ExitJitterRadius) or 0
+                local jx = jr > 0 and (math.random() * 2 - 1) * jr or 0
+                local jz = jr > 0 and (math.random() * 2 - 1) * jr or 0
+                local dest = Vector3.new(chosen.X + jx, chosen.Y + 2.0, chosen.Z + jz)
+                pcall(function()
+                    exitRoot.AssemblyLinearVelocity = Vector3.zero
+                    exitRoot.AssemblyAngularVelocity = Vector3.zero
+                    exitRoot.CFrame = CFrame.new(dest)
+                end)
+                Logger.Log(string.format(
+                    "🪑 [SpotSit] Vacated seat -> parked at ExitSpot #%d (%.0f, %.0f, %.0f)",
+                    idx, chosen.X, chosen.Y, chosen.Z
+                ))
+            end
+        end
+    end
+
+    self.State.Running = false
+end
+
+function PostHomeworkSpotSit:Stop(reason)
+    self.State.Running = false
+    local _, humanoid, root = getCharacter()
+    clearSpotSitState(humanoid, root)
+    Logger.Debug("🪑 [SpotSit] Cleanup complete | " .. tostring(reason))
+end
+
+ClassController.PostHomeworkSpotSit = PostHomeworkSpotSit
+ClassController:Register(PostHomeworkSpotSit)
+end -- scope: PostHomeworkSpotSit
+
 
 -- ========================================================================
 
@@ -7329,15 +8188,9 @@ local Monitor = {
     TradeStatusKind = "unknown"
 }
 
-local PROFILE_SHOW = nil
-local function getProfileShowRemote()
-    if PROFILE_SHOW and PROFILE_SHOW.Parent then
-        return PROFILE_SHOW
-    end
-    local profileFolder = ReplicatedStorage:FindFirstChild("Profile")
-    PROFILE_SHOW = profileFolder and profileFolder:FindFirstChild("Show") or nil
-    return PROFILE_SHOW
-end
+local PROFILE_SHOW =
+    ReplicatedStorage:FindFirstChild("Profile")
+    and ReplicatedStorage.Profile:FindFirstChild("Show")
 
 local function monitorNormalize(value)
     value = string.lower(tostring(value or ""))
@@ -7908,11 +8761,10 @@ local function checkTradeIconStatus()
         return
     end
 
-    local profileShowRemote = getProfileShowRemote()
-    if not profileShowRemote or not profileShowRemote:IsA("RemoteEvent") then
-        setTradeStatus("Waiting for Profile remote...", "unknown")
+    if not PROFILE_SHOW or not PROFILE_SHOW:IsA("RemoteEvent") then
+        setTradeStatus("Unknown (Profile remote unavailable)", "unknown")
         Monitor.NextTradeCheckAt =
-            os.clock() + math.min(15, Config.AccountMonitor.TradeRetryDelay)
+            os.clock() + Config.AccountMonitor.TradeRetryDelay
         return
     end
 
@@ -8006,8 +8858,7 @@ local function checkTradeIconStatus()
             local opened = pcall(function()
                 -- Same Profile.Show -> Preview path already confirmed for
                 -- this game. This avoids touching/anchoring another player.
-                local activeProfileShow = getProfileShowRemote()
-                if activeProfileShow then activeProfileShow:FireServer(targetPlayer, "Preview") end
+                PROFILE_SHOW:FireServer(targetPlayer, "Preview")
             end)
 
             if not opened then
@@ -8172,17 +9023,10 @@ local function readCurrentClassText()
     return classText
 end
 
-local function syncMonitorCaptchaVisibility()
-    if Monitor.Panel and Monitor.Panel.Parent then
-        Monitor.Panel.Visible = not (_G.Campus4Runtime and _G.Campus4Runtime.CaptchaActive == true)
-    end
-end
-
 local function updateMonitorValues()
     if not Monitor.Gui or not Monitor.Gui.Parent then
         createMonitorGui()
     end
-    syncMonitorCaptchaVisibility()
 
     local level = readLevel()
     local diamonds = readDiamonds()
@@ -8268,10 +9112,6 @@ end
 
 if Config.AccountMonitor.Enabled then
     createMonitorGui()
-    _G.Campus4Runtime.OnCaptchaStateChanged = function()
-        syncMonitorCaptchaVisibility()
-    end
-    syncMonitorCaptchaVisibility()
     setTradeStatus("Loading...", "unknown")
 
     bindMonitorHudEvents()
@@ -8376,6 +9216,210 @@ if Config.AccountMonitor.Enabled then
     end)
 end
 end -- scope: AccountMonitor
+
+-- ========================================================================
+-- 🌐 ACTIVE SERVER PLAYER COUNT TELEMETRY (PUBLIC LOW-POP HOP SUPPORT)
+-- ========================================================================
+-- Actively reports live server player count and game.JobId to
+-- shadow_swarm_batch.py on PlayerAdded, PlayerRemoving, and a 15s heartbeat
+-- so the launcher can hop PUBLIC accounts when count falls below 3.
+do
+if Config.ServerPopMonitor and Config.ServerPopMonitor.Enabled then
+    local lastSentCount = nil
+    local lastSentAt = 0
+    local pendingReport = false
+
+    local function pushServerPlayerCount(explicitCount, isHeartbeat)
+        local uname = tostring(LocalPlayer.Name or "")
+        if uname == "" then return end
+
+        local count = explicitCount
+        if count == nil then
+            count = #Players:GetPlayers()
+        end
+        count = math.max(0, math.floor(tonumber(count) or 0))
+
+        local now = os.clock()
+        if not isHeartbeat and lastSentCount == count and (now - lastSentAt) < 5.0 then
+            return
+        end
+
+        local countChanged = (lastSentCount ~= count)
+        lastSentCount = count
+        lastSentAt = now
+
+        local port = tonumber(_G.SwarmPort or Config.ServerPopMonitor.SwarmPort) or 18765
+        local jobId = tostring(game.JobId or "")
+
+        Runtime.Spawn(function()
+            local sentHttp = false
+            if makeHttpRequest then
+                local ok = pcall(function()
+                    local res = makeHttpRequest({
+                        Url = "http://127.0.0.1:" .. tostring(port) .. "/diamonds",
+                        Method = "POST",
+                        Headers = { ["Content-Type"] = "application/json" },
+                        Body = HttpService:JSONEncode({
+                            username = uname,
+                            server_players = count,
+                            job_id = jobId
+                        })
+                    })
+                    if res and (res.StatusCode == 200 or res.Success) then
+                        sentHttp = true
+                    end
+                end)
+                if not ok then sentHttp = false end
+            end
+
+            -- Fallback tag parsed by shadow_swarm_batch.py if HTTP is blocked
+            if not sentHttp and countChanged then
+                print("[SWARM_PLAYERS] " .. uname .. "|" .. tostring(count) .. "|" .. jobId)
+            end
+        end)
+    end
+
+    local function schedulePlayerCountReport(predictedCount)
+        if pendingReport then return end
+        pendingReport = true
+        local gap = math.max(0.1, tonumber(Config.ServerPopMonitor.MinEventGap) or 1.0)
+        local waitSec = math.max(0, gap - (os.clock() - lastSentAt))
+
+        Runtime.Spawn(function()
+            if waitSec > 0 then
+                task.wait(waitSec)
+                pendingReport = false
+                pushServerPlayerCount(#Players:GetPlayers(), false)
+            else
+                pendingReport = false
+                pushServerPlayerCount(predictedCount, false)
+            end
+        end)
+    end
+
+    Runtime.Connect(Players.PlayerAdded, function()
+        schedulePlayerCountReport(#Players:GetPlayers())
+    end)
+
+    Runtime.Connect(Players.PlayerRemoving, function()
+        -- PlayerRemoving fires just before the leaving player is removed from GetPlayers()
+        local predicted = math.max(0, #Players:GetPlayers() - 1)
+        schedulePlayerCountReport(predicted)
+    end)
+
+    Runtime.Spawn(function()
+        pushServerPlayerCount(#Players:GetPlayers(), true)
+        local interval = math.max(5.0, tonumber(Config.ServerPopMonitor.HeartbeatInterval) or 15.0)
+        while true do
+            task.wait(interval)
+            pushServerPlayerCount(#Players:GetPlayers(), true)
+        end
+    end)
+end
+end -- scope: ServerPopMonitor
+
+-- ========================================================================
+-- 🛡️ STAFF GUARD (MANUAL USERIDS ONLY -> LAUNCHER-DRIVEN KILL & HOP)
+-- ========================================================================
+-- Zero Roblox web API calls. Checks local Players against Config.StaffGuard.WatchUserIds
+-- on startup and PlayerAdded. On match, immediately stops active farming and polls
+-- shadow_swarm_batch.py so the launcher kills this instance, blacklists the public JobId,
+-- and hops after 1-2 minutes (0 face-lock strikes).
+do
+if Config.StaffGuard and Config.StaffGuard.Enabled then
+    local watchedIds = {}
+    for uid, label in pairs(Config.StaffGuard.WatchUserIds or {}) do
+        local num = tonumber(uid)
+        if label and num and num > 0 then
+            watchedIds[num] = (type(label) == "string" and label ~= "") and label or ("Id:" .. tostring(num))
+        end
+    end
+
+    local triggered = false
+
+    local function pushStaffAlertToLauncher(staffName, staffId, reason)
+        local port = tonumber(_G.SwarmPort or Config.StaffGuard.SwarmPort) or 18765
+        local uname = tostring(LocalPlayer.Name or "")
+        local jobId = tostring(game.JobId or "")
+        if uname == "" then return false end
+
+        local sentHttp = false
+        if makeHttpRequest then
+            local ok = pcall(function()
+                local res = makeHttpRequest({
+                    Url = "http://127.0.0.1:" .. tostring(port) .. "/diamonds",
+                    Method = "POST",
+                    Headers = { ["Content-Type"] = "application/json" },
+                    Body = HttpService:JSONEncode({
+                        username = uname,
+                        staff_detected = true,
+                        staff_name = tostring(staffName or "WatchedStaff"),
+                        staff_userid = tostring(staffId or ""),
+                        staff_reason = tostring(reason or "WatchUserId"),
+                        job_id = jobId
+                    })
+                })
+                if res and (res.StatusCode == 200 or res.Success) then
+                    sentHttp = true
+                end
+            end)
+            if not ok then sentHttp = false end
+        end
+
+        return sentHttp
+    end
+
+    local function triggerStaffEvict(plr, label)
+        if triggered then return end
+        triggered = true
+        _G.Campus4Runtime.StaffGuardTriggered = true
+
+        local staffName = (plr and tostring(plr.Name)) or tostring(label or "WatchedStaff")
+        local staffId = (plr and tostring(plr.UserId)) or "?"
+        local reason = "WatchId:" .. tostring(label or staffId)
+        local jobId = tostring(game.JobId or "")
+
+        Logger.Warn(string.format(
+            "🛡️ [StaffGuard] Matched UserId %s (%s | %s) -> stopping farm & polling launcher to close/hop!",
+            staffId, staffName, tostring(label)
+        ))
+
+        pcall(function()
+            if ClassController and ClassController.ActiveModule then
+                ClassController:Stop("staff-guard:" .. staffName)
+            end
+        end)
+
+        -- Fallback log tag read by shadow_swarm_batch.py if HTTP is blocked
+        print("[SWARM_STAFF] " .. tostring(LocalPlayer.Name or "") .. "|" .. staffName .. "|" .. reason .. "|" .. jobId .. "|" .. staffId)
+
+        local owner = _G.Campus4Runtime
+        Runtime.Spawn(function()
+            local retryInterval = math.max(0.5, tonumber(Config.StaffGuard.ReportRetryInterval) or 2.0)
+            while _G.Campus4Runtime == owner do
+                pushStaffAlertToLauncher(staffName, staffId, reason)
+                task.wait(retryInterval)
+            end
+        end)
+    end
+
+    local function checkPlayerId(plr)
+        if triggered or not plr or plr == LocalPlayer then return end
+        local label = watchedIds[plr.UserId]
+        if label then
+            triggerStaffEvict(plr, label)
+        end
+    end
+
+    if next(watchedIds) ~= nil then
+        Runtime.Connect(Players.PlayerAdded, checkPlayerId)
+        for _, plr in ipairs(Players:GetPlayers()) do
+            checkPlayerId(plr)
+            if triggered then break end
+        end
+    end
+end
+end -- scope: StaffGuard
 
 -- ========================================================================
 
